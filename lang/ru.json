@@ -205,5 +205,19 @@
  "advRam": "Меньше 16 ГБ: закрывайте браузер.",
  "advHdd": "Системный диск HDD: SSD ускорит загрузки.",
  "advHags": "Планирование ГП выключено: включите в настройках графики.",
- "advAmd": "AMD: Anti-Lag в Adrenalin, Smart Access Memory в BIOS, FSR в игре."
+ "advAmd": "AMD: Anti-Lag в Adrenalin, Smart Access Memory в BIOS, FSR в игре.",
+ "upDownloading": "Загрузка v{0}...",
+ "upBadFile": "Файл не прошёл проверку; обновление отменено.",
+ "upButton": "ОБНОВИТЬ  v{0}",
+ "upTitle": "Доступно обновление: v{0}",
+ "upClick": "Нажмите, чтобы обновить.",
+ "upInstalling": "Установка; приложение откроется снова...",
+ "upDone": "Обновлено до v{0}",
+ "upFailed": "Не удалось обновить.",
+ "upNone": "У вас последняя версия (v{0}).",
+ "upCheck": "Проверить обновления",
+ "autoStart": "Запускать с Windows",
+ "copyReport": "Скопировать отчёт",
+ "reportCopied": "Отчёт скопирован.",
+ "sessionSum": "{0}: в среднем {1} FPS, 1% low {2}, {3} мин"
 }

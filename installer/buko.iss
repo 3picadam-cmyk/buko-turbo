@@ -1,5 +1,8 @@
 ﻿; BUKO Turbo installer (Inno Setup 6)
-#define Version "2.0.1"
+; build.ps1 passes /DVersion from app\version.txt
+#ifndef Version
+#define Version "0.0.0"
+#endif
 
 [Setup]
 #ifdef Test
@@ -76,7 +79,8 @@ Type: files; Name: "{app}\default-language.txt"
 // The app opens in the language the setup ran in.
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if CurStep = ssPostInstall then
+  // silent run = in-app update: keep the language the user has
+  if (CurStep = ssPostInstall) and not WizardSilent then
   begin
     SaveStringToFile(ExpandConstant('{app}\default-language.txt'), ActiveLanguage, False);
     DeleteFile(ExpandConstant('{localappdata}\BukoTurbo\language.txt'));

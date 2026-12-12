@@ -205,5 +205,19 @@
  "advRam": "Menos de 16 GB: cierra el navegador.",
  "advHdd": "Disco HDD: un SSD carga mucho antes.",
  "advHags": "Programación de GPU desactivada: actívala en Gráficos.",
- "advAmd": "AMD: activa Anti-Lag en Adrenalin, Smart Access Memory en BIOS y FSR."
+ "advAmd": "AMD: activa Anti-Lag en Adrenalin, Smart Access Memory en BIOS y FSR.",
+ "upDownloading": "Descargando v{0}...",
+ "upBadFile": "La descarga no pasó la verificación; cancelado.",
+ "upButton": "ACTUALIZAR  v{0}",
+ "upTitle": "Nueva actualización: v{0}",
+ "upClick": "Haz clic para actualizar.",
+ "upInstalling": "Instalando; la app se abrirá de nuevo...",
+ "upDone": "Actualizado a v{0}",
+ "upFailed": "No se pudo actualizar.",
+ "upNone": "Ya estás al día (v{0}).",
+ "upCheck": "Buscar actualizaciones",
+ "autoStart": "Iniciar con Windows",
+ "copyReport": "Copiar informe de diagnóstico",
+ "reportCopied": "Informe copiado al portapapeles.",
+ "sessionSum": "{0}: media {1} FPS, 1% low {2}, {3} min"
 }

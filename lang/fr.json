@@ -205,5 +205,19 @@
  "advRam": "Moins de 16 Go : fermez le navigateur.",
  "advHdd": "Disque HDD : un SSD charge bien plus vite.",
  "advHags": "Planification GPU désactivée : activez-la dans Graphiques.",
- "advAmd": "AMD : Anti-Lag dans Adrenalin, Smart Access Memory au BIOS, FSR en jeu."
+ "advAmd": "AMD : Anti-Lag dans Adrenalin, Smart Access Memory au BIOS, FSR en jeu.",
+ "upDownloading": "Téléchargement de v{0}...",
+ "upBadFile": "Fichier non vérifié ; mise à jour annulée.",
+ "upButton": "METTRE À JOUR  v{0}",
+ "upTitle": "Nouvelle version : v{0}",
+ "upClick": "Cliquez pour mettre à jour.",
+ "upInstalling": "Installation ; l'application va rouvrir...",
+ "upDone": "Mis à jour : v{0}",
+ "upFailed": "La mise à jour a échoué.",
+ "upNone": "Vous êtes à jour (v{0}).",
+ "upCheck": "Rechercher des mises à jour",
+ "autoStart": "Lancer avec Windows",
+ "copyReport": "Copier le rapport de diagnostic",
+ "reportCopied": "Rapport copié.",
+ "sessionSum": "{0} : moyenne {1} FPS, 1% low {2}, {3} min"
 }

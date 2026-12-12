@@ -205,5 +205,19 @@
  "advRam": "Under 16 GB RAM: keep the browser closed while gaming.",
  "advHdd": "System drive is an HDD: an SSD shortens loading a lot.",
  "advHags": "Hardware-accelerated GPU scheduling is off: enable it in Windows graphics settings (needed for frame generation).",
- "advAmd": "AMD: enable Anti-Lag in the Adrenalin game profile, Smart Access Memory (Resizable BAR) in BIOS, and FSR in game."
+ "advAmd": "AMD: enable Anti-Lag in the Adrenalin game profile, Smart Access Memory (Resizable BAR) in BIOS, and FSR in game.",
+ "upDownloading": "Downloading v{0}...",
+ "upBadFile": "The download failed verification; update cancelled.",
+ "upButton": "UPDATE  v{0}",
+ "upTitle": "New update available: v{0}",
+ "upClick": "Click here to update.",
+ "upInstalling": "Installing the update; the app will reopen...",
+ "upDone": "Updated to v{0}",
+ "upFailed": "The update did not complete.",
+ "upNone": "You are up to date (v{0}).",
+ "upCheck": "Check for updates",
+ "autoStart": "Start with Windows",
+ "copyReport": "Copy diagnostic report",
+ "reportCopied": "Report copied to the clipboard.",
+ "sessionSum": "{0}: average {1} FPS, 1% low {2}, {3} min"
 }

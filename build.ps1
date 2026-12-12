@@ -30,7 +30,9 @@ Remove-Item -LiteralPath $stage -Recurse -Force
 # Installer (Inno Setup 6)
 $iscc=@("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe","$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object {Test-Path -LiteralPath $_} | Select-Object -First 1
 if(-not $iscc){throw 'Inno Setup 6 not found (winget install JRSoftware.InnoSetup)'}
-& $iscc /Qp (Join-Path $root 'installer\buko.iss')
+$version=(Get-Content -LiteralPath (Join-Path $root 'app\version.txt') -Raw).Trim()
+if((Get-Content -LiteralPath (Join-Path $root 'src\Launcher.cs') -Raw) -notmatch [regex]::Escape("$version.0")){throw "src\Launcher.cs version differs from $version"}
+& $iscc /Qp "/DVersion=$version" (Join-Path $root 'installer\buko.iss')
 if($LASTEXITCODE){throw 'Installer build failed'}
 $setup=Join-Path $root 'BUKO-Turbo-Setup.exe'
 $sums=foreach($f in $setup,$zip){"$((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLower())  $(Split-Path $f -Leaf)"}

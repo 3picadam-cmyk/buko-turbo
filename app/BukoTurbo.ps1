@@ -117,6 +117,7 @@ $init.Dispose()
           <TextBlock Text="BUKO" FontSize="34" FontWeight="Bold" Foreground="{StaticResource Neon}" VerticalAlignment="Center"/>
           <TextBlock Text=" TURBO" FontSize="34" FontWeight="Light" VerticalAlignment="Center"/>
           <TextBlock x:Name="Os" Margin="16,0,0,12" VerticalAlignment="Bottom" Foreground="#8E92B2" FontSize="12"/>
+          <Button x:Name="Update" Visibility="Collapsed" Margin="14,0,0,0" Padding="10,4" VerticalAlignment="Center" Background="#C4245A" FontWeight="Bold" FontSize="12"/>
         </StackPanel>
       </DockPanel>
 
@@ -417,6 +418,7 @@ function FinishJob {
     RefreshState;ShowResults;UpdateAnimation
     if($ui.PanelMon.Visibility -eq 'Visible'){ShowMonitors}
     if(Test-Path -LiteralPath $analysisFile){ApplyAnalysis}
+    FinishUpdate
 }
 function ApplyAnalysis {
     try{$r=Get-Content -LiteralPath $analysisFile -Raw | ConvertFrom-Json
@@ -466,7 +468,7 @@ $ui.Details.Add_Click({
 $ui.Header.Add_MouseLeftButtonDown({try{$window.DragMove()}catch{}})
 $ui.Min.Add_Click({$window.WindowState='Minimized'})
 $ui.Close.Add_Click({$window.Close()})
-$ui.Os.Text="$(if($isWin11){'Windows 11'}else{'Windows 10'})  ·  v2.0.1"
+$ui.Os.Text="$(if($isWin11){'Windows 11'}else{'Windows 10'})  ·  v$appVersion"
 $window.Add_Activated({UpdateAnimation})
 $window.Add_Deactivated({UpdateAnimation})
 $window.Add_StateChanged({UpdateAnimation})
@@ -496,6 +498,7 @@ foreach($item in @(
 }
 $tray.ContextMenuStrip=$menu
 $tray.Add_MouseClick({param($s,$e) if($e.Button -eq 'Left'){ShowMain}})
+. (Join-Path $PSScriptRoot 'Updater-UI.ps1')
 
 $script:fpsTest=$null
 function BoostNow {
@@ -705,7 +708,9 @@ $second.Add_Tick({try{
     TickOverlay $cpu $ram $gpu;CheckFpsTest;AutoMode
     if($window.IsVisible -and $window.WindowState -ne 'Minimized'){ShowLive $cpu $ram $gpu}
     if($script:quitAfter -and -not $script:job){$script:quitAfter=$false;if(-not (HasPendingRestore)){QuitApp}}
-}catch{}})
+}catch{}
+    if(-not $Snapshot -and -not $SelfTest){try{TickUpdate}catch{}}
+})
 
 RefreshState;ShowResults
 if(HasPendingRestore){AddLog (T 'pending')}else{AddLog (T 'ready')}
@@ -726,8 +731,10 @@ function ApplyLanguage([string]$code) {
     foreach($l in $script:localized){$window.FindName($l[0]).($l[1])=T $l[2]}
     if(-not $hasNvidia){$ui.Gpu.Content=(T 'gpuNo')}
     $keyNames.KeyBoost[1]=T 'kBoost';$keyNames.KeyRestore[1]=T 'kRestore';$keyNames.KeyOverlay[1]=T 'kOverlay'
-    $menuKeys='trayOpen','kBoost','kRestore','trayOverlay','bQuit'
+    $menuKeys='trayOpen','kBoost','kRestore','trayOverlay'
     for($n=0;$n -lt $menuKeys.Count;$n++){$menu.Items[$n].Text=T $menuKeys[$n]}
+    $menu.Items[$menu.Items.Count-1].Text=T 'bQuit'
+    RefreshTrayTexts;ShowUpdateButton
     $ui.Details.Content=T $(if($ui.LogCard.Visibility -eq 'Visible'){'bLogClose'}else{'bLog'})
     RefreshState;ShowResults;ShowKeys;ShowMonitors;ShowOverlayPanel;MarkLanguage
     $ui.Status.Text=T $(if(HasPendingRestore){'pending'}else{'ready'})
@@ -744,6 +751,7 @@ MarkLanguage
 ApplyKeys
 if(-not $Snapshot -and -not $SelfTest){
     $tray.Visible=$true
+    ReportUpdate
     Set-Content -LiteralPath (Join-Path $stateDir 'app.pid') -Value $PID
     if($script:settings.ShowOverlay -or $script:Options.InGame){StartSensor}
 }
@@ -769,6 +777,7 @@ if($SelfTest){
                 $script:settings.ShowOverlay=$true;TickOverlay 5 ([BukoGauge]::Ram()) ([BukoGauge]::Gpu());Write-Host "GOSTERGE: $($overlay.IsVisible) | $($ov.OvText.Text -replace "`n",' | ')"
                 $before=$script:Lang;ShowTab 'Ov'
                 foreach($code in 'en','ru',$before){ApplyLanguage $code;Write-Host "DIL $($script:Lang): $($ui.TabOv.Content) | $($ui.Restore.Content) | $($ui.Status.Text) | $($menu.Items[0].Text) | $($ui.ItemList.Children[0].Content.Text) | pencere=$($window.IsVisible)"}
+                $script:update=[pscustomobject]@{Version='9.9.9'};ShowUpdateButton;Write-Host "GUNCELLEME: $($ui.Update.Content) | $(($menu.Items | ForEach-Object {$_.Text}) -join ', ')"
                 Write-Host $ui.LogBox.Text;$test.Stop();QuitApp}
         }
     })

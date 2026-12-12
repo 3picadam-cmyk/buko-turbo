@@ -205,5 +205,19 @@
  "advRam": "16 GB altı RAM: oyunda tarayıcı kapalı kalsın.",
  "advHdd": "Sistem diski HDD: oyunu SSD'ye kurmak yüklemeleri hızlandırır.",
  "advHags": "Donanım hızlandırmalı GPU zamanlaması kapalı: Windows grafik ayarlarından açılabilir (kare üretimi için gerekir).",
- "advAmd": "AMD: Adrenalin'de oyun profili için Anti-Lag aç; BIOS'ta Smart Access Memory (Resizable BAR) aç; oyunda FSR varsa kullan."
+ "advAmd": "AMD: Adrenalin'de oyun profili için Anti-Lag aç; BIOS'ta Smart Access Memory (Resizable BAR) aç; oyunda FSR varsa kullan.",
+ "upDownloading": "v{0} indiriliyor...",
+ "upBadFile": "İndirilen dosya doğrulanamadı, güncelleme iptal.",
+ "upButton": "GÜNCELLE  v{0}",
+ "upTitle": "Yeni güncelleme var: v{0}",
+ "upClick": "Güncellemek için buraya tıkla.",
+ "upInstalling": "Güncelleme kuruluyor, program yeniden açılacak...",
+ "upDone": "Güncellendi: v{0}",
+ "upFailed": "Güncelleme yapılamadı.",
+ "upNone": "Güncel sürümdesin (v{0}).",
+ "upCheck": "Güncellemeleri denetle",
+ "autoStart": "Windows ile başlat",
+ "copyReport": "Tanı raporunu kopyala",
+ "reportCopied": "Rapor panoya kopyalandı.",
+ "sessionSum": "{0}: ortalama {1} FPS, %1 düşük {2}, {3} dk"
 }

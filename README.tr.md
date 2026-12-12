@@ -19,6 +19,12 @@ Tek tuşla bilgisayarı oyuna hazırlar, tek tuşla her şeyi eski haline getiri
 
 Pencereyi kapatınca sağ alttaki simgede kalır; tam çıkış **Tamamen kapat**.
 
+## Güncelleme
+
+Yeni sürüm çıkınca sağ altta bildirim ve **GÜNCELLE** butonu gelir; tek tıkla indirir, doğrular,
+sihirbazsız kurar (kurulu sürümde bir kez Windows onayı ister). Tepsi menüsünde "Güncellemeleri
+denetle", "Windows ile başlat" ve "Tanı raporunu kopyala" var.
+
 ## Sekmeler
 
 - **AYARLAR:** neyin kapanacağı; işlemci turbo planı, verimlilik modu, en yüksek Hz. "Oyun içinde izin penceresi çıkmasın" açıksa yönetici yardımcısı

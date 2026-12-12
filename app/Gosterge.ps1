@@ -173,12 +173,28 @@ function GpuRead {
     $t=[BukoBoost]::Temperature()
     return [double[]]@($p[0],$(if($t -gt 0){$t}else{-1}),$p[1],-1,-1,-1)
 }
+# One summary when a measured game closes (only while the FPS helper is running).
+$script:session=$null
+function TrackSession([string]$game,$f) {
+    $s=$script:session
+    if($game -and $f){
+        if(-not $s -or $s.Id -ne $f.Pid){$s=$script:session=@{Id=$f.Pid;Game=$game;Sum=0.0;Low=0.0;Count=0;Start=Get-Date}}
+        $s.Sum+=$f.Fps;$s.Low+=$f.Low;$s.Count++
+    }elseif($s -and -not (Get-Process -Id $s.Id -ErrorAction SilentlyContinue)){
+        $script:session=$null
+        if($s.Count -ge 60){
+            $text=T 'sessionSum' $s.Game ([math]::Round($s.Sum/$s.Count)) ([math]::Round($s.Low/$s.Count)) ([int]((Get-Date)-$s.Start).TotalMinutes)
+            AddLog $text;Notify 'BUKO Turbo' $text
+        }
+    }
+}
 # $cpu cagirandan gelir (saniyede bir kez olculur)
 function TickOverlay([double]$cpu,$ram,$gpu) {
     $f=ReadFps
     $game=GameName $f $gpu
     if($f){$script:fpsHistory.Add($f);while($script:fpsHistory.Count -gt 120){$script:fpsHistory.RemoveAt(0)}}
     if($game){$script:lastGame=$game;Record $game $f.Fps}
+    TrackSession $game $f
     UpdateOverlayVisibility
     if(-not ($script:settings.ShowOverlay -and $overlay.IsVisible)){return}
     $i=$script:items

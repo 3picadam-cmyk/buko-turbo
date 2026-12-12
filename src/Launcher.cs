@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("BUKO Turbo")]
 [assembly: AssemblyProduct("BUKO Turbo")]
-[assembly: AssemblyVersion("2.0.1.0")]
+[assembly: AssemblyVersion("2.0.2.0")]
 [assembly: AssemblyDescription("Reversible game preparation tool for Windows")]
 [assembly: AssemblyCopyright("MIT License")]
 

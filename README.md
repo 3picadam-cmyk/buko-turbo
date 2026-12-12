@@ -45,6 +45,9 @@ starts, tray icon, rebindable hotkeys (F10 boost, F11 restore, F12 overlay).
 monitor refresh rates, picks matching options and lists what is worth changing by hand (XMP, HAGS, VBS,
 NVIDIA / AMD driver settings).
 
+**Extras:** start with Windows, a diagnostic report for bug reports, and an average / 1% low summary
+when a measured game closes.
+
 **Screens without boosting:** turn the chosen monitors off and on from the Screens tab.
 
 **Overlay your way:** four corners, any screen, three sizes, opacity, every line on or off, or FPS only.
@@ -69,6 +72,10 @@ Setup asks for administrator rights **once**. It installs to Program Files and r
 task (`BukoTurboHelper`) so the FPS overlay and service steps start **without further permission
 prompts**. Uninstalling removes the task.
 
+**Updates:** the app checks GitHub for a newer release, shows a notification and an UPDATE button,
+verifies the download against `SHA256.txt` and installs it without a wizard. Installed copies show one
+Windows permission prompt per update; portable copies need none.
+
 **Portable:** `BUKO-Turbo.zip` needs no installation: extract all of it and run `BUKO Turbo.exe`.
 It asks for admin permission when the overlay or service steps need it.
 
@@ -81,6 +88,7 @@ SmartScreen may warn about an unknown publisher. You do not have to take our wor
 - Verify that your download came from that build:
   `gh attestation verify BUKO-Turbo-Setup.exe --repo 3picadam-cmyk/buko-turbo`
 - Compare the checksum with `SHA256.txt` in the release.
+- Signing status and plan: [code signing policy](docs/CODE_SIGNING.md).
 - Or read the scripts and build it yourself: `powershell -ExecutionPolicy Bypass -File build.ps1`
 
 ## Anti-cheat

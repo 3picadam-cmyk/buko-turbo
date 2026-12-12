@@ -614,3 +614,4 @@ function RestoreSession {
 }
 
 . (Join-Path $PSScriptRoot 'Extra.ps1')
+. (Join-Path $PSScriptRoot 'Update.ps1')

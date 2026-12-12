@@ -205,5 +205,19 @@
  "advRam": "Unter 16 GB RAM: Browser beim Spielen zu.",
  "advHdd": "Systemlaufwerk ist eine HDD: SSD lädt viel schneller.",
  "advHags": "GPU-Zeitplanung ist aus: in den Grafikeinstellungen aktivieren.",
- "advAmd": "AMD: Anti-Lag in Adrenalin, Smart Access Memory im BIOS, FSR im Spiel."
+ "advAmd": "AMD: Anti-Lag in Adrenalin, Smart Access Memory im BIOS, FSR im Spiel.",
+ "upDownloading": "v{0} wird geladen...",
+ "upBadFile": "Prüfsumme falsch; Update abgebrochen.",
+ "upButton": "UPDATE  v{0}",
+ "upTitle": "Neues Update: v{0}",
+ "upClick": "Zum Aktualisieren hier klicken.",
+ "upInstalling": "Update wird installiert; die App startet neu...",
+ "upDone": "Aktualisiert auf v{0}",
+ "upFailed": "Update fehlgeschlagen.",
+ "upNone": "Aktuell (v{0}).",
+ "upCheck": "Nach Updates suchen",
+ "autoStart": "Mit Windows starten",
+ "copyReport": "Diagnosebericht kopieren",
+ "reportCopied": "Bericht in Zwischenablage.",
+ "sessionSum": "{0}: Schnitt {1} FPS, 1% Low {2}, {3} Min"
 }
