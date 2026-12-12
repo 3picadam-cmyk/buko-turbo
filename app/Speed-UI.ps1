@@ -136,7 +136,9 @@ function LightCard([string]$name) {
 $script:speed=$null;$script:spResult=$null
 $script:spDownPoints=New-Object Collections.Generic.List[double];$script:spUpPoints=New-Object Collections.Generic.List[double]
 
-function Num([double]$v) { if($v -lt 0){'--'}elseif($v -lt 10){'{0:0.0}' -f $v}else{'{0:0}' -f $v} }
+# speeds keep one decimal; delays stay whole unless tiny
+function Num([double]$v) { if($v -lt 0){'--'}else{'{0:0.0}' -f $v} }
+function Ms([double]$v) { if($v -lt 0){'--'}elseif($v -lt 10){'{0:0.0}' -f $v}else{'{0:0}' -f $v} }
 function SetCard([string]$name,[string]$text) { $spCard[$name].Value.Text=$text }
 $script:spTarget=0.0;$script:spShown=0.0
 function PaintGauge([double]$v) {
@@ -207,11 +209,11 @@ function SpeedGrade($r) {
 }
 function ShowSpeedResult($r) {
     SetCard 'down' "$(Num $r.Down) Mbps";SetCard 'up' "$(Num $r.Up) Mbps"
-    SetCard 'ping' $(if($r.Ping -ge 0){"$(Num $r.Ping) ms"}else{'--'})
-    SetCard 'jitter' $(if($r.Ping -ge 0){"$(Num $r.Jitter) ms"}else{'--'})
+    SetCard 'ping' $(if($r.Ping -ge 0){"$(Ms $r.Ping) ms"}else{'--'})
+    SetCard 'jitter' $(if($r.Ping -ge 0){"$(Ms $r.Jitter) ms"}else{'--'})
     SetCard 'loss' $(if($r.Ping -ge 0){"$([math]::Round($r.Loss))%"}else{'--'})
-    SetCard 'load' $(if($r.LoadDown -ge 0){"$(Num $r.LoadDown) ms"}else{'--'})
-    SetCard 'loadup' $(if($r.LoadUp -ge 0){"$(Num $r.LoadUp) ms"}else{'--'})
+    SetCard 'load' $(if($r.LoadDown -ge 0){"$(Ms $r.LoadDown) ms"}else{'--'})
+    SetCard 'loadup' $(if($r.LoadUp -ge 0){"$(Ms $r.LoadUp) ms"}else{'--'})
     $grade=SpeedGrade $r
     $sp.SpGrade.Text=if($grade -eq '?'){''}else{"$(T 'spGrade'): $grade  -  $(T "spGrade$grade")"}
     $sp.SpGrade.Foreground=Brush @{A='#2BF5C6';B='#2BF5C6';C='#FFC23D';D='#FF2D6F';'?'='#8E92B2'}[$grade]
@@ -257,7 +259,7 @@ function ShowSpeedHistory($list) {
         $t=New-Object Windows.Controls.TextBlock;$t.FontSize=12;$t.Foreground=Brush '#D3D6F0'
         $head=New-Object Windows.Documents.Run("$($r.Date)   $($r.Grade)`r`n");$head.Foreground=Brush '#8E92B2';$head.FontSize=11
         $t.Inlines.Add($head)
-        $t.Inlines.Add((New-Object Windows.Documents.Run("$([char]0x2193) $(Num $r.Down)   $([char]0x2191) $(Num $r.Up) Mbps   $(if($r.Ping -ge 0){"$(Num $r.Ping) ms"})")))
+        $t.Inlines.Add((New-Object Windows.Documents.Run("$([char]0x2193) $(Num $r.Down)   $([char]0x2191) $(Num $r.Up) Mbps   $(if($r.Ping -ge 0){"$(Ms $r.Ping) ms"})")))
         $b.Child=$t
         $b.Add_MouseLeftButtonUp({param($s,$e) if(-not $script:speed){$script:spResult=$s.Tag;ShowSpeedResult $s.Tag}})
         [void]$sp.SpHistory.Children.Add($b)
@@ -276,7 +278,7 @@ $spTimer.Add_Tick({
     $s=$script:speed;if(-not $s){return}
     if($s.Server){$sp.SpServer.Text=$s.Server}
     if($s.Phase -eq 'down' -or $s.Phase -eq 'up'){$sp.SpProgress.Width=$sp.SpProgress.Parent.ActualWidth*$s.Progress}
-    if($s.Ping -ge 0){SetCard 'ping' "$(Num $s.Ping) ms";SetCard 'jitter' "$(Num $s.Jitter) ms";SetCard 'loss' "$([math]::Round($s.Loss))%"}
+    if($s.Ping -ge 0){SetCard 'ping' "$(Ms $s.Ping) ms";SetCard 'jitter' "$(Ms $s.Jitter) ms";SetCard 'loss' "$([math]::Round($s.Loss))%"}
     switch($s.Phase){
         'ping' {$sp.SpGrade.Text="$(T 'spPinging')  $([math]::Round($s.Progress*100))%"}
         'down' {

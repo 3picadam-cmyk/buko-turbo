@@ -1,12 +1,10 @@
-BUKO Turbo 2.0.5
+BUKO Turbo 2.0.6
 
-- Speed test fix: no more "429 Too Many Requests". When Cloudflare limits an address, the test moves to
-  other public servers (OVH, Hetzner, LibreSpeed).
-- New speed test screen: a GO button with pulsing rings, a smooth glowing gauge, large download and upload
-  boxes, separate idle / download / upload ping.
+- Cleaner header: the language flags moved out; change the language in the settings (gear) tab.
+- Speed test shows one decimal (for example 47.4 Mbps).
+- Speed test (since 2.0.5): no more "429 Too Many Requests", new animated screen.
 
-Hız testindeki "429 Too Many Requests" hatası düzeltildi (sınır gelince başka sunucuya geçiyor) ve ekran
-animasyonlarıyla birlikte yenilendi.
+Üstteki bayraklar kaldırıldı (dil artık dişli sekmesinde), hız testi küsuratlı gösteriyor.
 
 Coming from 2.0.2 or later: use the UPDATE button. Coming from 2.0.1 or older: run BUKO-Turbo-Setup.exe once.
 The files are not code-signed yet, so SmartScreen may warn on a manual download.

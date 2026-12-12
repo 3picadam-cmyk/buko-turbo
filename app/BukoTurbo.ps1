@@ -117,7 +117,6 @@ $init.Dispose()
       <DockPanel x:Name="Header" Background="Transparent">
         <Button x:Name="Close" DockPanel.Dock="Right" Content="✕" Width="42" Height="32" Padding="0"/>
         <Button x:Name="Min" DockPanel.Dock="Right" Content="—" Width="42" Height="32" Padding="0" Margin="0,0,8,0"/>
-        <UniformGrid x:Name="Langs" DockPanel.Dock="Right" Rows="1" Margin="0,0,16,0" VerticalAlignment="Center"/>
         <Border x:Name="Badge" DockPanel.Dock="Right" CornerRadius="2" Padding="16,6" Margin="0,0,16,0" VerticalAlignment="Center">
           <TextBlock x:Name="BadgeText" FontWeight="Bold" FontSize="12"/>
         </Border>
@@ -762,7 +761,7 @@ $flagArt=@{
     fr='<Rectangle Canvas.Left="0" Canvas.Top="0" Width="8" Height="16" Fill="#0055A4"/><Rectangle Canvas.Left="8" Canvas.Top="0" Width="8" Height="16" Fill="#FFFFFF"/><Rectangle Canvas.Left="16" Canvas.Top="0" Width="8" Height="16" Fill="#EF4135"/>'
     ru='<Rectangle Canvas.Left="0" Canvas.Top="0" Width="24" Height="5.4" Fill="#FFFFFF"/><Rectangle Canvas.Left="0" Canvas.Top="5.3" Width="24" Height="5.4" Fill="#0039A6"/><Rectangle Canvas.Left="0" Canvas.Top="10.6" Width="24" Height="5.4" Fill="#D52B1E"/>'
 }
-function MarkLanguage { foreach($b in @($ui.Langs.Children)+@($ui.Langs2.Children)){$b.Background=Brush $(if($b.Tag -eq $script:Lang){'#C4245A'}else{'#171927'})} }
+function MarkLanguage { foreach($b in $ui.Langs2.Children){$b.Background=Brush $(if($b.Tag -eq $script:Lang){'#C4245A'}else{'#171927'})} }
 function ApplyLanguage([string]$code) {
     if($script:job -or $code -eq $script:Lang){return}
     SetLanguage $code
@@ -782,11 +781,6 @@ function ApplyLanguage([string]$code) {
 }
 $languageNames=@{tr='Türkçe';en='English';de='Deutsch';es='Español';fr='Français';ru='Русский'}
 foreach($code in $languages){
-    $button=New-Object Windows.Controls.Button
-    $button.Tag=$code;$button.Width=50;$button.Height=28;$button.Padding='0';$button.Margin='1,0';$button.FontSize=10
-    $button.Content=[Windows.Markup.XamlReader]::Parse("<StackPanel xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Orientation='Horizontal'><Canvas Width='24' Height='16' ClipToBounds='True' Margin='0,0,4,0'>$($flagArt[$code])</Canvas><TextBlock Text='$($code.ToUpper())' VerticalAlignment='Center'/></StackPanel>")
-    $button.Add_Click({param($s,$e) ApplyLanguage $s.Tag})
-    [void]$ui.Langs.Children.Add($button)
     $copy=New-Object Windows.Controls.Button
     $copy.Tag=$code;$copy.Height=28;$copy.Padding='0';$copy.Margin='2';$copy.FontSize=11
     $copy.Content=[Windows.Markup.XamlReader]::Parse("<StackPanel xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Orientation='Horizontal'><Canvas Width='24' Height='16' ClipToBounds='True' Margin='0,0,6,0'>$($flagArt[$code])</Canvas><TextBlock Text='$($languageNames[$code])' VerticalAlignment='Center'/></StackPanel>")

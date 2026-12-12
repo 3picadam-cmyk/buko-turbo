@@ -24,7 +24,9 @@ public class BukoSpeed {
     static readonly string[][] Downloads = {
         new string[] { "Cloudflare", "https://" + Host + "/__down?bytes=10000000" },
         new string[] { "OVH", "https://proof.ovh.net/files/1Gb.dat" },
-        new string[] { "Hetzner", "https://fsn1-speed.hetzner.com/1GB.bin" }
+        new string[] { "Hetzner", "https://fsn1-speed.hetzner.com/1GB.bin" },
+        new string[] { "LibreSpeed Belgrade", "https://speedtest1.sox.rs/librespeed/garbage.php?ckSize=100" },
+        new string[] { "LibreSpeed Prague", "https://librespeed.turris.cz/garbage.php?ckSize=100" }
     };
     static readonly string[][] Uploads = {
         new string[] { "Cloudflare", "https://" + Host + "/__up" },
@@ -108,20 +110,20 @@ public class BukoSpeed {
         return s[s.Count / 2];
     }
 
-    // The first server that is not blocked; null when all of them are.
-    string[] Pick(string[][] list) {
+    // Cloudflare while it answers. Otherwise the threads are spread over the other servers, so one
+    // that hangs cannot stall the whole test. Null when every server refused.
+    string[] Pick(string[][] list, int thread) {
+        List<string[]> free = new List<string[]>();
         lock (blocked) {
             foreach (string[] s in list) {
                 DateTime until;
-                if (!blocked.TryGetValue(s[1], out until) || until < DateTime.UtcNow) {
-                    Server = s[0] == "Cloudflare" ? (s[0] + " " + location).Trim() : s[0];
-                    return s;
-                }
+                if (!blocked.TryGetValue(s[1], out until) || until < DateTime.UtcNow) free.Add(s);
             }
         }
-        Limited = true;
-        return null;
+        if (free.Count == 0) { Limited = true; return null; }
+        return free[0] == list[0] ? free[0] : free[thread % free.Count];
     }
+    void Using(string name) { Server = name == "Cloudflare" ? (name + " " + location).Trim() : name; }
     void Refused(string url, Exception e) {
         Error = e.Message;
         WebException w = e as WebException;
@@ -131,11 +133,11 @@ public class BukoSpeed {
         lock (blocked) blocked[url] = DateTime.UtcNow.AddSeconds(wait);
     }
 
-    double Measure(ThreadStart worker, int threads, long cap, bool isDown) {
+    double Measure(Action<int> worker, int threads, long cap, bool isDown) {
         Interlocked.Exchange(ref bytes, 0);
         Progress = 0; Mbps = 0; phaseOver = false; Error = ""; Limited = false;
         List<Thread> all = new List<Thread>();
-        for (int i = 0; i < threads; i++) { Thread t = new Thread(worker); t.IsBackground = true; t.Start(); all.Add(t); }
+        for (int i = 0; i < threads; i++) { int number = i; Thread t = new Thread(delegate() { worker(number); }); t.IsBackground = true; t.Start(); all.Add(t); }
 
         List<double> loaded = new List<double>();
         Thread pinger = new Thread(delegate() {
@@ -184,18 +186,18 @@ public class BukoSpeed {
     }
     void Add(int n) { Interlocked.Add(ref bytes, n); Interlocked.Add(ref total, n); }
 
-    void Download() {
+    void Download(int thread) {
         byte[] buffer = new byte[65536];
         while (!phaseOver && !stop) {
-            string[] server = Pick(Downloads);
+            string[] server = Pick(Downloads, thread);
             if (server == null) { Thread.Sleep(300); continue; }
             HttpWebRequest r = null;
             try {
-                r = Request(server[1]); Track(r);
+                r = Request(server[1]); r.Timeout = 4000; Track(r);
                 using (WebResponse res = r.GetResponse())
                 using (Stream s = res.GetResponseStream()) {
                     int n;
-                    while (!phaseOver && !stop && (n = s.Read(buffer, 0, buffer.Length)) > 0) Add(n);
+                    while (!phaseOver && !stop && (n = s.Read(buffer, 0, buffer.Length)) > 0) { Add(n); Using(server[0]); }
                     if (phaseOver || stop) r.Abort();
                 }
             }
@@ -204,16 +206,16 @@ public class BukoSpeed {
         }
     }
 
-    void Upload() {
+    void Upload(int thread) {
         byte[] buffer = new byte[32768];
         new Random().NextBytes(buffer);
         while (!phaseOver && !stop) {
-            string[] server = Pick(Uploads);
+            string[] server = Pick(Uploads, thread);
             if (server == null) { Thread.Sleep(300); continue; }
             HttpWebRequest r = null;
             try {
                 r = Request(server[1]); Track(r);
-                r.Method = "POST"; r.ContentType = "application/octet-stream";
+                Using(server[0]); r.Method = "POST"; r.ContentType = "application/octet-stream";
                 r.ContentLength = 64L * buffer.Length;
                 r.AllowWriteStreamBuffering = false;
                 using (Stream s = r.GetRequestStream()) {

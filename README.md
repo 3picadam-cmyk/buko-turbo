@@ -79,7 +79,7 @@ diagnostic report and data folder.
 **Overlay your way:** an on/off button, four corners, any screen, three sizes, opacity, every line on or off,
 or FPS only. An optional ping line (off by default) pings 1.1.1.1 every two seconds while it is shown.
 
-**Six languages**, switched instantly with the flag buttons: Türkçe, English, Deutsch, Español,
+**Six languages**, switched instantly from the settings (gear) tab: Türkçe, English, Deutsch, Español,
 Français, Русский.
 
 <div align="center"><img src="assets/screenshot-overlay.png" width="860" alt="Overlay settings"></div>
