@@ -41,16 +41,28 @@ Also: live CPU / GPU / RAM, a top-right **FPS overlay** (FPS, 1% low, frame time
 temperature, power), a **turbo off vs on FPS comparison** per game, automatic mode when a game
 starts, tray icon, rebindable hotkeys (F10 boost, F11 restore, F12 overlay).
 
-**PC analysis:** on first start it reads Windows version, CPU, RAM, GPU vendor, disk type, battery and
-monitor refresh rates, picks matching options and lists what is worth changing by hand (XMP, HAGS, VBS,
-NVIDIA / AMD driver settings).
+**PC analysis:** an animated, read-only check that runs on first start and from the footer button: Windows,
+CPU, RAM and XMP, GPU driver age, screens, system disk, power plan, HAGS, VBS, Game Mode, background and
+startup programs, temporary files, network, device problems, game launchers and anti-cheat services. It gives
+a score, explains what is worth changing and offers matching settings. Boosting takes a short version of the
+same look first.
 
-**Extras:** start with Windows, a diagnostic report for bug reports, and an average / 1% low summary
-when a measured game closes.
+<div align="center"><img src="assets/screenshot-analysis.png" width="860" alt="PC analysis (sample data)"><br><sub>Sample data</sub></div>
+
+**Program settings (gear tab):** language, start with Windows, automatic update check, game summary, keep in
+tray, desktop shortcut, temporary file cleanup (asks first, only files older than a day in your temp folder),
+diagnostic report and data folder.
+
+<div align="center"><img src="assets/screenshot-settings.png" width="860" alt="Program settings tab"></div>
+
+**Pick what to close:** one row per program with select all / none.
+
+**Extras:** an average / 1% low summary when a measured game closes.
 
 **Screens without boosting:** turn the chosen monitors off and on from the Screens tab.
 
-**Overlay your way:** four corners, any screen, three sizes, opacity, every line on or off, or FPS only.
+**Overlay your way:** an on/off button, four corners, any screen, three sizes, opacity, every line on or off,
+or FPS only. An optional ping line (off by default) pings 1.1.1.1 every two seconds while it is shown.
 
 **Six languages**, switched instantly with the flag buttons: Türkçe, English, Deutsch, Español,
 Français, Русский.

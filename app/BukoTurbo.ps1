@@ -60,6 +60,15 @@ $init.Dispose()
         </ControlTemplate>
       </Setter.Value></Setter>
     </Style>
+    <Style x:Key="Foot" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Margin" Value="3,0"/><Setter Property="Padding" Value="4,4"/><Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>
+        <StackPanel>
+          <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" FontFamily="Segoe MDL2 Assets" FontSize="14" HorizontalAlignment="Center" Foreground="#FF7A9E"/>
+          <TextBlock Text="{Binding}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+        </StackPanel>
+      </DataTemplate></Setter.Value></Setter>
+    </Style>
     <Style TargetType="CheckBox">
       <Setter Property="Foreground" Value="#D3D6F0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="0,4"/><Setter Property="FontSize" Value="13"/>
       <Setter Property="Template"><Setter.Value>
@@ -98,7 +107,7 @@ $init.Dispose()
   </Window.Resources>
   <Viewbox Stretch="Uniform">
   <Border Width="1200" Height="740" Background="#08090F" BorderBrush="{StaticResource Neon}" BorderThickness="2">
-   <Grid Background="{StaticResource Stripes}">
+   <Grid x:Name="Root" Background="{StaticResource Stripes}">
     <Ellipse Width="900" Height="700" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-380,-330,0,0" IsHitTestVisible="False">
       <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#387C3AED" Offset="0"/><GradientStop Color="#007C3AED" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
     </Ellipse>
@@ -184,12 +193,15 @@ $init.Dispose()
 
         <Border Grid.Column="2" Style="{StaticResource Card}">
           <DockPanel>
-            <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,8">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+              <Button x:Name="TabApp" DockPanel.Dock="Right" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" Width="34" Padding="0"/>
+              <UniformGrid Columns="4">
               <Button x:Name="TabSet" Content="{{tabSet}}" Padding="1,6" FontSize="11"/>
               <Button x:Name="TabMon" Content="{{tabMon}}" Padding="1,6" FontSize="11"/>
               <Button x:Name="TabOv" Content="{{tabOv}}" Padding="1,6" FontSize="11"/>
               <Button x:Name="TabKeys" Content="{{tabKeys}}" Padding="1,6" FontSize="11"/>
             </UniformGrid>
+            </DockPanel>
             <Grid>
               <StackPanel x:Name="PanelSet">
                 <CheckBox x:Name="Apps" Content="{{o_Apps}}" Margin="0,2" FontSize="12"/>
@@ -218,12 +230,12 @@ $init.Dispose()
                 <Button x:Name="ScreensBack" Content="{{monBack}}"/>
               </StackPanel>
               <StackPanel x:Name="PanelOv" Visibility="Collapsed">
+                <Button x:Name="OvMaster" FontWeight="Bold" Padding="4,4" Margin="0,0,0,6" ToolTip="{{ovHint}}"/>
                 <TextBlock Style="{StaticResource Head}" Text="{{ovCorner}}" Margin="0,0,0,4"/>
                 <UniformGrid Columns="4" Margin="0,0,0,8">
                   <Button x:Name="CornerTL" Content="◤" Padding="0,3" Margin="0,0,4,0"/><Button x:Name="CornerTR" Content="◥" Padding="0,3" Margin="0,0,4,0"/>
                   <Button x:Name="CornerBL" Content="◣" Padding="0,3" Margin="0,0,4,0"/><Button x:Name="CornerBR" Content="◢" Padding="0,3"/>
                 </UniformGrid>
-                <TextBlock Style="{StaticResource Head}" Text="{{ovScreenHead}}" Margin="0,0,0,4"/>
                 <Button x:Name="OverlayScreen" Padding="2,4" Margin="0,0,0,4"/>
                 <UniformGrid Columns="2" Margin="0,0,0,8">
                   <Button x:Name="OvSize" Padding="2,4" Margin="0,0,4,0"/><Button x:Name="OvAlphaButton" Padding="2,4"/>
@@ -233,7 +245,24 @@ $init.Dispose()
                 <UniformGrid Columns="2" Margin="0,6,0,4">
                   <Button x:Name="OvOnly" Content="{{ovOnly}}" Padding="2,4" Margin="0,0,4,0"/><Button x:Name="OvAll" Content="{{ovAll}}" Padding="2,4"/>
                 </UniformGrid>
-                <TextBlock Foreground="#8E92B2" FontSize="10.5" TextWrapping="Wrap" Text="{{ovHint}}"/>
+              </StackPanel>
+              <StackPanel x:Name="PanelApp" Visibility="Collapsed">
+                <TextBlock Style="{StaticResource Head}" Text="{{asLang}}" Margin="0,0,0,4"/>
+                <UniformGrid x:Name="Langs2" Columns="3" Margin="0,0,0,10"/>
+                <TextBlock Style="{StaticResource Head}" Text="{{asProgram}}" Margin="0,0,0,4"/>
+                <CheckBox x:Name="AsStart" Content="{{autoStart}}" Margin="0,3" FontSize="12"/>
+                <CheckBox x:Name="AsUpdate" Content="{{asUpdate}}" Margin="0,3" FontSize="12"/>
+                <CheckBox x:Name="AsSummary" Content="{{asSummary}}" Margin="0,3" FontSize="12"/>
+                <CheckBox x:Name="AsTray" Content="{{asTray}}" Margin="0,3" FontSize="12"/>
+                <UniformGrid Columns="2" Margin="-2,10,-2,0">
+                  <Button x:Name="AsCheck" Content="{{upCheck}}" FontSize="11.5" Padding="4,5" Margin="2"/>
+                  <Button x:Name="AsShortcut" Content="{{asShortcut}}" FontSize="11.5" Padding="4,5" Margin="2"/>
+                  <Button x:Name="AsTemp" Content="{{asTemp}}" FontSize="11.5" Padding="4,5" Margin="2"/>
+                  <Button x:Name="AsReport" Content="{{copyReport}}" FontSize="11.5" Padding="4,5" Margin="2"/>
+                  <Button x:Name="AsFolder" Content="{{asFolder}}" FontSize="11.5" Padding="4,5" Margin="2"/>
+                  <Button x:Name="AsWeb" Content="{{asWeb}}" FontSize="11.5" Padding="4,5" Margin="2"/>
+                </UniformGrid>
+                <TextBlock x:Name="AsVersion" Foreground="#8E92B2" FontSize="11" Margin="0,10,0,0"/>
               </StackPanel>
               <StackPanel x:Name="PanelKeys" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource Head}" Text="{{keyHead}}"/>
@@ -247,8 +276,15 @@ $init.Dispose()
         </Border>
 
         <Border x:Name="LogCard" Grid.ColumnSpan="2" Style="{StaticResource Card}" Margin="0,0,12,0" Visibility="Collapsed">
-          <TextBox x:Name="LogBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                   Background="Transparent" BorderThickness="0" Foreground="#D3D6F0" FontFamily="Consolas" FontSize="12"/>
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+              <Button x:Name="LogBack" DockPanel.Dock="Left" Content="{{bBack}}" Background="#C4245A" FontWeight="Bold"/>
+              <Button x:Name="LogCopy" DockPanel.Dock="Right" Content="{{bCopy}}"/>
+              <TextBlock x:Name="LogTitle" FontSize="16" FontWeight="Bold" Foreground="#FF7A9E" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </DockPanel>
+            <TextBox x:Name="LogBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                     Background="Transparent" BorderThickness="0" Foreground="#D3D6F0" FontFamily="Consolas" FontSize="12"/>
+          </DockPanel>
         </Border>
       </Grid>
 
@@ -257,16 +293,16 @@ $init.Dispose()
         <UniformGrid x:Name="Results" Columns="5" Margin="-4,0"/>
       </DockPanel>
 
-      <StackPanel Grid.Row="3" Orientation="Horizontal" VerticalAlignment="Bottom">
-        <Button x:Name="Overlay" Content="{{bFps}}" Margin="0,0,8,0"/>
-        <Button x:Name="Details" Content="{{bLog}}" Margin="0,0,8,0"/>
-        <Button x:Name="Preview" Content="{{bPreview}}" Margin="0,0,8,0"/>
-        <Button x:Name="Report" Content="{{bReport}}" Margin="0,0,8,0"/>
-        <Button x:Name="Heavy" Content="{{bHeavy}}" Margin="0,0,8,0"/>
-        <Button x:Name="Check" Content="{{bCheck}}" Margin="0,0,8,0"/>
-        <Button x:Name="Analyze" Content="{{bAnalyze}}" Margin="0,0,8,0"/>
-        <Button x:Name="Quit" Content="{{bQuit}}"/>
-      </StackPanel>
+      <UniformGrid Grid.Row="3" Columns="8" Margin="-3,0" VerticalAlignment="Bottom">
+        <Button x:Name="Overlay" Content="{{bFps}}" Tag="&#xE9D9;" Style="{StaticResource Foot}"/>
+        <Button x:Name="Details" Content="{{bLog}}" Tag="&#xE7C3;" Style="{StaticResource Foot}"/>
+        <Button x:Name="Preview" Content="{{bPreview}}" Tag="&#xE890;" Style="{StaticResource Foot}"/>
+        <Button x:Name="Report" Content="{{bReport}}" Tag="&#xE9D2;" Style="{StaticResource Foot}"/>
+        <Button x:Name="Heavy" Content="{{bHeavy}}" Tag="&#xE73A;" Style="{StaticResource Foot}"/>
+        <Button x:Name="Check" Content="{{bCheck}}" Tag="&#xE768;" Style="{StaticResource Foot}"/>
+        <Button x:Name="Analyze" Content="{{bAnalyze}}" Tag="&#xE721;" Style="{StaticResource Foot}"/>
+        <Button x:Name="Quit" Content="{{bQuit}}" Tag="&#xE7E8;" Style="{StaticResource Foot}"/>
+      </UniformGrid>
     </Grid>
    </Grid>
   </Border>
@@ -275,7 +311,7 @@ $init.Dispose()
 "@
 $xns='http://schemas.microsoft.com/winfx/2006/xaml'
 $script:localized=@();$auto=0
-foreach($node in $xaml.SelectNodes('//@Text | //@Content')){
+foreach($node in $xaml.SelectNodes('//@Text | //@Content | //@ToolTip')){
     if($node.Value -match '^\{\{(\w+)\}\}$'){
         $key=$Matches[1];$element=$node.OwnerElement
         $name=$element.GetAttribute('Name',$xns)
@@ -392,7 +428,7 @@ function RefreshState {
         $ui.TurboText.Text=(T 'boost');$ui.TurboIcon.Text='⚡'
     }
 }
-function AddLog([string]$m){$ui.LogBox.AppendText("$m`r`n");$ui.LogBox.ScrollToEnd();$line=$m.Trim().Split("`n")[0];if($line){$ui.Status.Text=$line}}
+function AddLog([string]$m){if($m.StartsWith('@')){$script:scanLines.Enqueue($m);return};$ui.LogBox.AppendText("$m`r`n");$ui.LogBox.ScrollToEnd();$line=$m.Trim().Split("`n")[0];if($line){$ui.Status.Text=$line}}
 function StartJob([string]$command) {
     if($script:job){return}
     foreach($k in @($script:Options.Keys)){$script:Options[$k]=[bool]$ui[$k].IsChecked}
@@ -417,15 +453,7 @@ function FinishJob {
     foreach($b in $buttons){$ui[$b].IsEnabled=$true}
     RefreshState;ShowResults;UpdateAnimation
     if($ui.PanelMon.Visibility -eq 'Visible'){ShowMonitors}
-    if(Test-Path -LiteralPath $analysisFile){ApplyAnalysis}
     FinishUpdate
-}
-function ApplyAnalysis {
-    try{$r=Get-Content -LiteralPath $analysisFile -Raw | ConvertFrom-Json
-        foreach($k in @($script:Options.Keys)){if($null -ne $r.$k -and $ui[$k].IsEnabled){$ui[$k].IsChecked=[bool]$r.$k;$script:Options[$k]=[bool]$r.$k}}
-        SaveOptions
-    }catch{}
-    Remove-Item -LiteralPath $analysisFile
 }
 
 $poll=New-Object Windows.Threading.DispatcherTimer
@@ -451,20 +479,16 @@ $ui.Turbo.Add_Click({
     $msg=T 'confirm'
     if($ui.Apps.IsChecked){$msg+=' '+(T 'confirmApps')+$(if($ui.AI.IsChecked){' '+(T 'confirmAI')})}
     if($ui.Gpu.IsChecked){$msg+="`n`n"+(T 'confirmGpu')}
-    if([Windows.MessageBox]::Show($window,"$msg`n`n$(T 'continue')",'BUKO Turbo','YesNo','Warning') -eq 'Yes'){BoostNow}
+    if([Windows.MessageBox]::Show($window,"$msg`n`n$(T 'continue')",'BUKO Turbo','YesNo','Warning') -eq 'Yes'){CloseLog;OpenScan 'QuickScan' 'boost'}
 })
 $ui.Restore.Add_Click({StartJob 'RestoreSession'})
-$ui.Preview.Add_Click({OpenLog;StartJob 'CleanupPreview'})
-$ui.Report.Add_Click({OpenLog;StartJob 'UsageReport'})
-$ui.Check.Add_Click({OpenLog;StartJob 'FpsCheck'})
-$ui.Analyze.Add_Click({OpenLog;StartJob 'RunAnalysis'})
+$ui.Preview.Add_Click({if(-not $script:job){ShowView 'Preview' -Clear;StartJob 'CleanupPreview'}})
+$ui.Report.Add_Click({if(-not $script:job){ShowView 'Report' -Clear;StartJob 'UsageReport'}})
+$ui.Check.Add_Click({if(-not $script:job){ShowView 'Check' -Clear;StartJob 'FpsCheck'}})
+$ui.Analyze.Add_Click({OpenScan 'DeepScan'})
 $ui.ScreensNow.Add_Click({StartJob 'ScreensOff'})
 $ui.ScreensBack.Add_Click({StartJob 'ScreensOn'})
-$ui.Heavy.Add_Click({OpenLog;StartJob 'if(GameRunning){Say (T ''closeGame'')}else{SelectHeavyApps}'})
-function OpenLog{$ui.LogCard.Visibility='Visible';$ui.Details.Content=(T 'bLogClose')}
-$ui.Details.Add_Click({
-    if($ui.LogCard.Visibility -eq 'Visible'){$ui.LogCard.Visibility='Collapsed';$ui.Details.Content=(T 'bLog')}else{OpenLog}
-})
+$ui.Heavy.Add_Click({if($script:job){return};ShowView 'Heavy' -Clear;StartJob 'if(GameRunning){Say (T ''closeGame'')}else{SelectHeavyApps}'})
 $ui.Header.Add_MouseLeftButtonDown({try{$window.DragMove()}catch{}})
 $ui.Min.Add_Click({$window.WindowState='Minimized'})
 $ui.Close.Add_Click({$window.Close()})
@@ -477,7 +501,9 @@ $window.Add_StateChanged({UpdateAnimation})
 $script:exiting=$false;$script:balloon=$false
 $window.Add_Closing({param($s,$e)
     if($script:exiting){return}
-    $e.Cancel=$true;$window.Hide();SetAnimation ''
+    $e.Cancel=$true
+    if(-not $script:appSet.CloseToTray){$window.Dispatcher.BeginInvoke([Action]{QuitApp}) | Out-Null;return}
+    $window.Hide();SetAnimation ''
     if(-not $script:balloon){$script:balloon=$true;$tray.ShowBalloonTip(3000,'BUKO Turbo',(T 'balloon'),'Info')}
 })
 . (Join-Path $PSScriptRoot 'Gosterge.ps1')
@@ -499,6 +525,8 @@ foreach($item in @(
 $tray.ContextMenuStrip=$menu
 $tray.Add_MouseClick({param($s,$e) if($e.Button -eq 'Left'){ShowMain}})
 . (Join-Path $PSScriptRoot 'Updater-UI.ps1')
+. (Join-Path $PSScriptRoot 'Scan-UI.ps1')
+. (Join-Path $PSScriptRoot 'Settings-UI.ps1')
 
 $script:fpsTest=$null
 function BoostNow {
@@ -552,7 +580,7 @@ $script:capture=$null
 function ShowKeys { foreach($n in $keyNames.Keys){$ui[$n].Content="$($keyNames[$n][1]): $($script:settings[$keyNames[$n][0]])"} }
 function ApplyKeys {
     $failed=RegisterKeys $handle
-    if($failed.Count){AddLog (T 'keyTaken' ($failed -join ', '))}
+    if($failed.Count -and -not $Snapshot){AddLog (T 'keyTaken' ($failed -join ', '))}
     ShowKeys
 }
 foreach($n in $keyNames.Keys){
@@ -597,14 +625,15 @@ $source.AddHook({param($h,$msg,$wParam,$lParam,[ref]$handled)
 })
 # ---- Sekmeler ----
 function ShowTab([string]$name) {
-    foreach($t in 'Set','Mon','Ov','Keys'){
+    foreach($t in 'Set','Mon','Ov','Keys','App'){
         $ui["Panel$t"].Visibility=$(if($t -eq $name){'Visible'}else{'Collapsed'})
         $ui["Tab$t"].Background=Brush $(if($t -eq $name){'#C4245A'}else{'#171927'})
     }
     if($name -eq 'Mon'){ShowMonitors}
     if($name -eq 'Ov'){ShowOverlayPanel}
+    if($name -eq 'App'){ShowAppPanel}
 }
-$ui.TabSet.Add_Click({ShowTab 'Set'});$ui.TabOv.Add_Click({ShowTab 'Ov'});$ui.TabMon.Add_Click({ShowTab 'Mon'});$ui.TabKeys.Add_Click({ShowTab 'Keys'})
+$ui.TabSet.Add_Click({ShowTab 'Set'});$ui.TabOv.Add_Click({ShowTab 'Ov'});$ui.TabApp.Add_Click({ShowTab 'App'});$ui.TabMon.Add_Click({ShowTab 'Mon'});$ui.TabKeys.Add_Click({ShowTab 'Keys'})
 
 # ---- Ekran secimi ----
 function ShowMonitors {
@@ -638,6 +667,9 @@ function ShowOverlayScreen {
 # ---- Overlay tab ----
 function ShowOverlayPanel {
     ShowOverlayScreen
+    $on=$script:settings.ShowOverlay
+    $ui.OvMaster.Content="$(T 'ovMaster'): $(T $(if($on){'oOn'}else{'oOff'}))   [$($script:settings.Overlay)]"
+    $ui.OvMaster.Background=Brush $(if($on){'#C4245A'}else{'#171927'})
     foreach($c in 'TL','TR','BL','BR'){$ui["Corner$c"].Background=Brush $(if($script:settings.Corner -eq $c){'#C4245A'}else{'#171927'})}
     $ui.OvSize.Content="$(T 'ovSize'): $(@('S','M','L')[[int]$script:settings.Size])"
     $ui.OvAlphaButton.Content="$(T 'ovAlpha'): $(Pct $script:settings.Alpha)"
@@ -654,6 +686,7 @@ foreach($c in 'TL','TR','BL','BR'){
     $ui["Corner$c"].Tag=$c
     $ui["Corner$c"].Add_Click({param($s,$e) $script:settings.Corner=$s.Tag;SaveSettings;ShowOverlayPanel;ApplyOverlayStyle})
 }
+$ui.OvMaster.Add_Click({ToggleOverlay})
 $ui.OvSize.Add_Click({$script:settings.Size=([int]$script:settings.Size+1)%3;SaveSettings;ShowOverlayPanel;ApplyOverlayStyle})
 $ui.OvAlphaButton.Add_Click({$script:settings.Alpha=$(if([int]$script:settings.Alpha -le 45){92}elseif([int]$script:settings.Alpha -le 65){45}elseif([int]$script:settings.Alpha -le 80){65}else{80});SaveSettings;ShowOverlayPanel;ApplyOverlayStyle})
 $ui.OvOnly.Add_Click({foreach($n in $itemNames){$script:items[$n]=$false};SaveSettings;ShowOverlayPanel})
@@ -723,7 +756,7 @@ $flagArt=@{
     fr='<Rectangle Canvas.Left="0" Canvas.Top="0" Width="8" Height="16" Fill="#0055A4"/><Rectangle Canvas.Left="8" Canvas.Top="0" Width="8" Height="16" Fill="#FFFFFF"/><Rectangle Canvas.Left="16" Canvas.Top="0" Width="8" Height="16" Fill="#EF4135"/>'
     ru='<Rectangle Canvas.Left="0" Canvas.Top="0" Width="24" Height="5.4" Fill="#FFFFFF"/><Rectangle Canvas.Left="0" Canvas.Top="5.3" Width="24" Height="5.4" Fill="#0039A6"/><Rectangle Canvas.Left="0" Canvas.Top="10.6" Width="24" Height="5.4" Fill="#D52B1E"/>'
 }
-function MarkLanguage { foreach($b in $ui.Langs.Children){$b.Background=Brush $(if($b.Tag -eq $script:Lang){'#C4245A'}else{'#171927'})} }
+function MarkLanguage { foreach($b in @($ui.Langs.Children)+@($ui.Langs2.Children)){$b.Background=Brush $(if($b.Tag -eq $script:Lang){'#C4245A'}else{'#171927'})} }
 function ApplyLanguage([string]$code) {
     if($script:job -or $code -eq $script:Lang){return}
     SetLanguage $code
@@ -735,16 +768,23 @@ function ApplyLanguage([string]$code) {
     for($n=0;$n -lt $menuKeys.Count;$n++){$menu.Items[$n].Text=T $menuKeys[$n]}
     $menu.Items[$menu.Items.Count-1].Text=T 'bQuit'
     RefreshTrayTexts;ShowUpdateButton
-    $ui.Details.Content=T $(if($ui.LogCard.Visibility -eq 'Visible'){'bLogClose'}else{'bLog'})
+    if($script:view){$ui.LogTitle.Text=T $viewTitles[$script:view]}
+    ShowAppPanel
     RefreshState;ShowResults;ShowKeys;ShowMonitors;ShowOverlayPanel;MarkLanguage
     $ui.Status.Text=T $(if(HasPendingRestore){'pending'}else{'ready'})
 }
+$languageNames=@{tr='Türkçe';en='English';de='Deutsch';es='Español';fr='Français';ru='Русский'}
 foreach($code in $languages){
     $button=New-Object Windows.Controls.Button
     $button.Tag=$code;$button.Width=50;$button.Height=28;$button.Padding='0';$button.Margin='1,0';$button.FontSize=10
     $button.Content=[Windows.Markup.XamlReader]::Parse("<StackPanel xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Orientation='Horizontal'><Canvas Width='24' Height='16' ClipToBounds='True' Margin='0,0,4,0'>$($flagArt[$code])</Canvas><TextBlock Text='$($code.ToUpper())' VerticalAlignment='Center'/></StackPanel>")
     $button.Add_Click({param($s,$e) ApplyLanguage $s.Tag})
     [void]$ui.Langs.Children.Add($button)
+    $copy=New-Object Windows.Controls.Button
+    $copy.Tag=$code;$copy.Height=28;$copy.Padding='0';$copy.Margin='2';$copy.FontSize=11
+    $copy.Content=[Windows.Markup.XamlReader]::Parse("<StackPanel xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Orientation='Horizontal'><Canvas Width='24' Height='16' ClipToBounds='True' Margin='0,0,6,0'>$($flagArt[$code])</Canvas><TextBlock Text='$($languageNames[$code])' VerticalAlignment='Center'/></StackPanel>")
+    $copy.Add_Click({param($s,$e) ApplyLanguage $s.Tag})
+    [void]$ui.Langs2.Children.Add($copy)
 }
 MarkLanguage
 
@@ -758,7 +798,10 @@ if(-not $Snapshot -and -not $SelfTest){
 $ui.InGame.Add_Click({if($ui.InGame.IsChecked){$script:Options.InGame=$true;SaveOptions;StartSensor}else{$script:Options.InGame=$false;SaveOptions;if(-not $script:settings.ShowOverlay){StopSensor}}})
 ApplyOverlayStyle
 $second.Start()
-if(-not $Snapshot -and -not $SelfTest -and -not (Test-Path -LiteralPath $optionFile)){OpenLog;StartJob 'RunAnalysis'}
+if(-not $Snapshot -and -not $SelfTest -and -not $Hidden -and -not (Test-Path -LiteralPath $profileFile)){
+    $script:scanApplyNow=-not (Test-Path -LiteralPath $optionFile);OpenScan 'DeepScan'
+}
+MarkFooter
 if($SelfTest){
     # Yalniz geri alinabilir, uygulama kapatmayan adimlar: hazirla, sonra geri al.
     foreach($k in 'Apps','AI','Wsl','Services','Gpu','Ram'){$ui[$k].IsChecked=$false}
@@ -767,11 +810,15 @@ if($SelfTest){
     $test.Interval=[TimeSpan]::FromSeconds(1)
     $test.Add_Tick({
         if($script:job){$script:frames++;return}
+        if($script:boostAt -or ($script:scanThen -eq 'boost' -and $scanView.Visibility -eq 'Visible')){return}
         $script:testStep++
         switch($script:testStep){
-            1{StartJob 'PrepareGameSession'}
+            1{OpenScan 'QuickScan' 'boost'}
             2{Write-Host "HAZIRLIK SONRASI: bekleyen=$(HasPendingRestore) ekran=$([GamePrepDisplays]::ActiveCount()) olcum=$(Test-Path $measureFile)";StartJob 'RestoreSession'}
             3{Write-Host "GERI ALMA SONRASI: bekleyen=$(HasPendingRestore) ekran=$([GamePrepDisplays]::ActiveCount())";StartJob 'FpsCheck'}
+            4{OpenScan 'DeepScan'}
+            {$_ -ge 5 -and $sv.ScanApply.Visibility -ne 'Visible' -and $_ -lt 40}{continue}
+            {$_ -ge 5 -and $scanView.Visibility -eq 'Visible'}{Write-Host "ANALIZ: satir=$($sv.ScanList.Children.Count) puan=$($sv.ScanBig.Text) uygula=$($sv.ScanApply.Visibility)";CloseScan;ShowView 'Report' -Clear;Write-Host "GORUNUM: $($ui.LogCard.Visibility) $($ui.LogTitle.Text)";CloseLog;Write-Host "GERI DONUS: $($ui.LogCard.Visibility) analiz=$($scanView.Visibility)"}
             default{Write-Host "ARAYUZ CANLI KALDI (tik=$script:frames)";Write-Host "KISAYOL HATASI: $((RegisterKeys $handle) -join ',')"
                 $window.Close();Write-Host "TEPSIYE: gorunur=$($window.IsVisible)";ShowMain;Write-Host "GERI: gorunur=$($window.IsVisible)"
                 $script:settings.ShowOverlay=$true;TickOverlay 5 ([BukoGauge]::Ram()) ([BukoGauge]::Gpu());Write-Host "GOSTERGE: $($overlay.IsVisible) | $($ov.OvText.Text -replace "`n",' | ')"
@@ -785,9 +832,15 @@ if($SelfTest){
 }
 if($Snapshot){
     $shot=New-Object Windows.Threading.DispatcherTimer
-    $shot.Interval=[TimeSpan]::FromSeconds(2)
+    $shot.Interval=[TimeSpan]::FromSeconds($(if($Tab -eq 'Scan'){5}else{2}))
     $shot.Add_Tick({
-        if($Tab -and -not $script:tabbed){$script:tabbed=$true;ShowTab $Tab;return}
+        if($Tab -and -not $script:tabbed){$script:tabbed=$true
+            if($Tab -eq 'Log'){ShowView 'Report';AddLog (T 'working');return}
+            if($Tab -ne 'Scan'){ShowTab $Tab;return}
+            # sample findings so the analysis screen can be shown without reading this PC
+            OpenScan ''
+            foreach($line in "ok|Windows|Windows 11 Pro (26100)|","ok|$(T 'iCpu')|8-core desktop CPU|","warn|RAM|16 GB · 2133 MHz|$(T 'xmp' 3200)","ok|$(T 'gpu')|GeForce / Radeon|","warn|$(T 'screenN') 1|2560x1440 · 60 Hz (max 165)|$(T 'advHz')","ok|Disk C:|SSD · 214 GB $(T 'scFree')|","warn|HAGS|$(T 'oOff')|$(T 'advHags')","ok|Game Mode|$(T 'oOn')|","ok|$(T 'scStartup')|7|","ok|$(T 'scTemp')|340 MB|","ok|$(T 'scNet')|Ethernet · 1 Gbps|","info|$(T 'scLaunch')|Steam, Epic|"){$script:scanLines.Enqueue("@S|$line")}
+            $script:scanLines.Enqueue('@DONE|82');return}
         $shot.Stop()
         $root=$window.Content;$w=[int]$window.ActualWidth;$h=[int]$window.ActualHeight
         $bmp=New-Object Windows.Media.Imaging.RenderTargetBitmap($w,$h,96,96,[Windows.Media.PixelFormats]::Pbgra32)

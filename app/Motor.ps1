@@ -162,24 +162,45 @@ function CloseAIApps {
         }
     }
 }
-# Kucuk secim penceresi (arka plan is parcaciginda da calisir).
+# Selection window: one row per program, with select all / none.
 function NewPicker($items) {
     Add-Type -AssemblyName PresentationFramework
-    $w=New-Object Windows.Window
-    $w.Title=(T 'pickTitle');$w.Width=420;$w.Height=480;$w.Topmost=$true
-    $w.WindowStartupLocation='CenterScreen';$w.Background='#11121C'
-    $dock=New-Object Windows.Controls.DockPanel;$dock.Margin=12
-    $ok=New-Object Windows.Controls.Button;$ok.Content=(T 'pickOk');$ok.Height=34;$ok.Margin='0,10,0,0'
-    [Windows.Controls.DockPanel]::SetDock($ok,'Bottom')
-    $ok.Add_Click({param($s,$e) [Windows.Window]::GetWindow($s).DialogResult=$true})
-    $panel=New-Object Windows.Controls.StackPanel
-    foreach($i in $items){
-        $c=New-Object Windows.Controls.CheckBox;$c.Foreground='White';$c.Margin='0,4';$c.Tag=$i
-        $c.Content="$($i.Name)   RAM $($i.RAM_MB) MB   VRAM $($i.VRAM_MB) MB"
+    [xml]$x=@"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="460" Height="540" Topmost="True" WindowStartupLocation="CenterScreen" Background="#08090F" FontFamily="Bahnschrift, Segoe UI">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="#F2F3FF"/><Setter Property="Background" Value="#171927"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="#33365A" BorderThickness="1" CornerRadius="3" Padding="12,7">
+          <ContentPresenter HorizontalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#FF2D6F"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <DockPanel Margin="12">
+    <UniformGrid DockPanel.Dock="Top" Columns="2" Margin="0,0,0,8"><Button x:Name="All" Margin="0,0,4,0"/><Button x:Name="None" Margin="4,0,0,0"/></UniformGrid>
+    <Button x:Name="Ok" DockPanel.Dock="Bottom" Background="#C4245A" FontWeight="Bold" Margin="0,10,0,0"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="List"/></ScrollViewer>
+  </DockPanel>
+</Window>
+"@
+    $w=[Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $x))
+    $w.Title=(T 'pickTitle')
+    $icon=Join-Path $appRoot 'assets\buko.ico'
+    if(Test-Path -LiteralPath $icon){$w.Icon=[Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon)}
+    $panel=$w.FindName('List')
+    foreach($g in @($items | Group-Object Name | Sort-Object {($_.Group | Measure-Object RAM_MB -Sum).Sum} -Descending)){
+        $ram=($g.Group | Measure-Object RAM_MB -Sum).Sum;$vram=($g.Group | Measure-Object VRAM_MB -Sum).Sum
+        $c=New-Object Windows.Controls.CheckBox;$c.Foreground='White';$c.Margin='2,5';$c.FontSize=13;$c.Tag=@($g.Group)
+        $c.Content="$($g.Name)$(if($g.Count -gt 1){" ($($g.Count))"})   RAM $ram MB   VRAM $vram MB"
         [void]$panel.Children.Add($c)
     }
-    $scroll=New-Object Windows.Controls.ScrollViewer;$scroll.Content=$panel
-    [void]$dock.Children.Add($ok);[void]$dock.Children.Add($scroll);$w.Content=$dock
+    $ok=$w.FindName('Ok');$all=$w.FindName('All');$none=$w.FindName('None')
+    $ok.Content=(T 'pickOk');$all.Content=(T 'pickAll');$none.Content=(T 'pickNone')
+    $all.Add_Click({param($s,$e) foreach($c in [Windows.Window]::GetWindow($s).FindName('List').Children){$c.IsChecked=$true}})
+    $none.Add_Click({param($s,$e) foreach($c in [Windows.Window]::GetWindow($s).FindName('List').Children){$c.IsChecked=$false}})
+    $ok.Add_Click({param($s,$e) [Windows.Window]::GetWindow($s).DialogResult=$true})
     return @{Window=$w;Panel=$panel}
 }
 function PickApps($items) {
@@ -615,3 +636,4 @@ function RestoreSession {
 
 . (Join-Path $PSScriptRoot 'Extra.ps1')
 . (Join-Path $PSScriptRoot 'Update.ps1')
+. (Join-Path $PSScriptRoot 'Scan.ps1')

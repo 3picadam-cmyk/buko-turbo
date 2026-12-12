@@ -108,57 +108,10 @@ function ScreensOn {
     [GamePrepDisplays]::Restore($displayBackup);Say (T 'screensBack')
 }
 
-# ---- PC analysis ----
+# ---- Graphics adapters ----
 function GpuList {
     @(Get-CimInstance Win32_VideoController | Where-Object {$_.PNPDeviceID -like 'PCI\*'} | ForEach-Object {
         $vendor=if($_.PNPDeviceID -match 'VEN_10DE'){'NVIDIA'}elseif($_.PNPDeviceID -match 'VEN_1002'){'AMD'}elseif($_.PNPDeviceID -match 'VEN_8086'){'Intel'}else{'?'}
         [pscustomobject]@{Vendor=$vendor;Name=$_.Name;Driver=$_.DriverVersion}
     })
-}
-# Returns recommended option values; prints what it found and what to do by hand.
-function AnalyzePC {
-    Say "`n--- $(T 'anHead') ---"
-    $cpu=@(Get-CimInstance Win32_Processor)[0]
-    $sticks=@(Get-CimInstance Win32_PhysicalMemory)
-    $ramGB=[math]::Round(($sticks | Measure-Object Capacity -Sum).Sum/1GB)
-    $gpus=GpuList
-    $battery=Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue
-    $onBattery=$battery -and @($battery)[0].BatteryStatus -eq 1
-    Say "Windows $(if($isWin11){'11'}else{'10'}) ($([Environment]::OSVersion.Version.Build))"
-    Say "CPU: $($cpu.Name.Trim()) ($($cpu.NumberOfCores)C/$($cpu.NumberOfLogicalProcessors)T)"
-    Say "RAM: $ramGB GB"
-    foreach($g in $gpus){Say "GPU: $($g.Name) [$($g.Vendor)] $($g.Driver)"}
-    $disk=$null
-    try{$disk=(Get-Partition -DriveLetter $env:SystemDrive[0] -ErrorAction Stop | Get-Disk | Get-PhysicalDisk -ErrorAction Stop).MediaType}catch{}
-    if($disk){Say "Disk ($env:SystemDrive): $disk"}
-    $low=$false
-    foreach($row in [BukoBoost]::Refresh()){
-        $f=$row -split '\|';Say "$(T 'screenN'): $($f[1])x$($f[2]) @ $($f[3]) Hz (max $($f[4]))"
-        if([int]$f[4] -gt [int]$f[3]){$low=$true}
-    }
-    Say "`n$(T 'anAdvice')"
-    if($low){Say "- $(T 'advHz')"}
-    if($battery){Say "- $(T 'advBattery')"}
-    if($ramGB -lt 16){Say "- $(T 'advRam')"}
-    $rated=@($sticks | ForEach-Object {if($_.PartNumber -match 'M\d[A-Z](\d{4})C'){[int]$Matches[1]}})
-    $now=($sticks | Measure-Object ConfiguredClockSpeed -Minimum).Minimum
-    if($rated.Count -and ($rated | Measure-Object -Minimum).Minimum -gt $now){Say "- $(T 'xmp' (($rated | Measure-Object -Minimum).Minimum))"}
-    if($disk -eq 'HDD'){Say "- $(T 'advHdd')"}
-    if((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -ErrorAction SilentlyContinue).HwSchMode -ne 2){Say "- $(T 'advHags')"}
-    try{if((Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard).VirtualizationBasedSecurityStatus -eq 2){Say "- $(T 'vbs')"}}catch{}
-    if($gpus.Vendor -contains 'NVIDIA'){Say "- $(T 'manual')"}
-    if($gpus.Vendor -contains 'AMD'){Say "- $(T 'advAmd')"}
-    $vendors=@($gpus.Vendor)
-    $hasWsl=[bool](Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss' -ErrorAction SilentlyContinue)
-    return @{
-        Apps=$true;Tweaks=$true;Services=($disk -ne 'HDD');Priority=$true;Throttle=$true;Extra=$true
-        Power=(-not $onBattery);CpuBoost=(-not $onBattery);Refresh=(-not $onBattery)
-        Ram=($ramGB -le 16);Wsl=$hasWsl;Gpu=$false
-    }
-}
-$analysisFile=Join-Path $stateDir 'analysis.json'
-function RunAnalysis {
-    $recommended=AnalyzePC
-    $recommended | ConvertTo-Json | Set-Content -LiteralPath $analysisFile -Encoding UTF8
-    Say (T 'anApplied')
 }

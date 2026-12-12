@@ -1,4 +1,4 @@
-# Window side of the updater and the tray extras. Dot-sourced after the tray icon exists.
+﻿# Window side of the updater and the tray extras. Dot-sourced after the tray icon exists.
 $script:update=$null;$script:upTask=$null;$script:upWeb=$null;$script:upManual=$false
 $script:upNext=(Get-Date).AddSeconds(5);$script:upTold='';$script:upBalloon=$false
 
@@ -25,7 +25,7 @@ function Notify([string]$title,[string]$text,[switch]$Update) {
 }
 # called once a second
 function TickUpdate {
-    if((Get-Date) -ge $script:upNext){CheckForUpdate}
+    if((Get-Date) -ge $script:upNext -and $script:appSet.CheckUpdates){CheckForUpdate}
     if($script:upTask -and $script:upTask.IsCompleted){
         $task=$script:upTask;$script:upTask=$null;$script:upWeb.Dispose()
         if($task.IsFaulted -or $task.IsCanceled){

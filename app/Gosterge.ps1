@@ -14,8 +14,8 @@ if(-not ('Buko.Native' -as [type])){Add-Type -Namespace Buko -Name Native -Membe
 $fpsFile=Join-Path $stateDir 'fps.txt'
 $uiFile=Join-Path $stateDir 'arayuz.json'
 $script:settings=@{Boost='F10';Restore='F11';Overlay='F12';ShowOverlay=$false;Screen=0;Corner='TR';Size=1;Alpha=92}
-$itemNames='Name','Shown','Compare','Low','Frame','Cpu','Ram','Gpu','Temp','Vram','Clock','Power','Turbo'
-$script:items=@{};foreach($i in $itemNames){$script:items[$i]=$true}
+$itemNames='Name','Shown','Compare','Low','Frame','Cpu','Ram','Gpu','Temp','Vram','Clock','Power','Turbo','Ping'
+$script:items=@{};foreach($i in $itemNames){$script:items[$i]=$i -ne 'Ping'}
 try{if(Test-Path -LiteralPath $uiFile){
     $j=Get-Content -LiteralPath $uiFile -Raw | ConvertFrom-Json
     foreach($k in @($script:settings.Keys)){if($null -ne $j.$k){$script:settings[$k]=$j.$k}}
@@ -173,6 +173,20 @@ function GpuRead {
     $t=[BukoBoost]::Temperature()
     return [double[]]@($p[0],$(if($t -gt 0){$t}else{-1}),$p[1],-1,-1,-1)
 }
+# Network delay, asked only while the line is switched on.
+$script:pinger=$null;$script:pingTask=$null;$script:pingMs=$null;$script:pingNext=Get-Date
+function PingValue {
+    if($script:pingTask -and $script:pingTask.IsCompleted){
+        $script:pingMs=$(if(-not $script:pingTask.IsFaulted -and $script:pingTask.Result.Status -eq 'Success'){$script:pingTask.Result.RoundtripTime}else{$null})
+        $script:pingTask=$null
+    }
+    if(-not $script:pingTask -and (Get-Date) -ge $script:pingNext){
+        $script:pingNext=(Get-Date).AddSeconds(2)
+        if(-not $script:pinger){$script:pinger=New-Object Net.NetworkInformation.Ping}
+        try{$script:pingTask=$script:pinger.SendPingAsync('1.1.1.1',1500)}catch{}
+    }
+    return $script:pingMs
+}
 # One summary when a measured game closes (only while the FPS helper is running).
 $script:session=$null
 function TrackSession([string]$game,$f) {
@@ -182,7 +196,7 @@ function TrackSession([string]$game,$f) {
         $s.Sum+=$f.Fps;$s.Low+=$f.Low;$s.Count++
     }elseif($s -and -not (Get-Process -Id $s.Id -ErrorAction SilentlyContinue)){
         $script:session=$null
-        if($s.Count -ge 60){
+        if($s.Count -ge 60 -and $script:appSet.Summary){
             $text=T 'sessionSum' $s.Game ([math]::Round($s.Sum/$s.Count)) ([math]::Round($s.Low/$s.Count)) ([int]((Get-Date)-$s.Start).TotalMinutes)
             AddLog $text;Notify 'BUKO Turbo' $text
         }
@@ -220,6 +234,7 @@ function TickOverlay([double]$cpu,$ram,$gpu) {
         if($i.Clock -and $gpu[3] -ge 0){$rows+=,@((T 'oCore'),('{0:0} MHz' -f $gpu[3]));$rows+=,@((T 'oMem'),('{0:0} MHz' -f $gpu[4]))}
         if($i.Power -and $gpu[5] -ge 0){$rows+=,@((T 'oPower'),('{0:0} W' -f $gpu[5]))}
     }
+    if($i.Ping){$ms=PingValue;$rows+=,@('Ping',$(if($null -ne $ms){"$ms ms"}else{'--'}))}
     if($i.Turbo){$rows+=,@('TURBO',$(if(HasPendingRestore){T 'oOn'}else{T 'oOff'}))}
     $ov.OvText.Text=@($rows | ForEach-Object {'{0,-13}{1}' -f $_[0],$_[1]}) -join "`n"
     $ov.OvText.Visibility=$(if($rows.Count){'Visible'}else{'Collapsed'})
@@ -230,6 +245,8 @@ function ToggleOverlay {
     if($script:settings.ShowOverlay){StartSensor}elseif(-not $script:Options.InGame){StopSensor}
     ApplyOverlayStyle
     UpdateOverlayVisibility
+    MarkFooter
+    if($ui.PanelOv.Visibility -eq 'Visible'){ShowOverlayPanel}
 }
 
 # ---- Genel kisayollar ----

@@ -30,8 +30,21 @@ denetle", "Windows ile başlat" ve "Tanı raporunu kopyala" var.
 - **AYARLAR:** neyin kapanacağı; işlemci turbo planı, verimlilik modu, en yüksek Hz. "Oyun içinde izin penceresi çıkmasın" açıksa yönetici yardımcısı
   bir kez izin alır; oyun sırasında servis adımı izin penceresi açmadan çalışır.
 - **EKRANLAR:** hangi monitörlerin kapanacağı; hızlandırmadan da kapatıp açabilirsin.
-- **GÖSTERGE:** köşe, ekran, boyut, saydamlık, hangi satırların görüneceği, sadece FPS.
+- **GÖSTERGE:** aç/kapat, köşe, ekran, boyut, saydamlık, satırlar, sadece FPS; istersen ping
+  (varsayılan kapalı, açıkken 1.1.1.1 adresine ping atar).
 - **KISAYOLLAR:** tuşları değiştirme.
+- **Dişli:** dil, Windows ile başlat, güncelleme denetimi, oyun sonu özeti, tepsi, masaüstü kısayolu,
+  geçici dosya temizliği (önce sorar), tanı raporu.
+
+![Program ayarları](assets/screenshot-settings.png)
+
+## PC analizi
+
+İlk açılışta kendiliğinden, sonra alttaki **PC analizi** butonuyla çalışır; yalnız okur, bir şey
+değiştirmez. Donanım, sürücü, ekran, disk, arka plan ve açılış programlarına bakar, puan ve öneri verir.
+**HIZLANDIR** öncesinde de kısa bir bakış yapar. Görüntüdeki değerler örnektir.
+
+![PC analizi](assets/screenshot-analysis.png)
 
 ## Anti-cheat
 
