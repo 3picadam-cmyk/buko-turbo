@@ -1,0 +1,5 @@
+# build output and downloaded binaries
+bin/
+*.exe
+*.zip
+SHA256.txt

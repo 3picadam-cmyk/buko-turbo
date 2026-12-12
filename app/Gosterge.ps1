@@ -1,0 +1,220 @@
+﻿# Ekran ustu gosterge (sag ust), FPS sensoru, genel kisayollar ve tepsi simgesi.
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+if(-not ('BukoGauge' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'Gauge.cs')}
+if(-not ('Buko.Native' -as [type])){Add-Type -Namespace Buko -Name Native -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool RegisterHotKey(System.IntPtr window, int id, uint modifiers, uint key);
+[DllImport("user32.dll")] public static extern bool UnregisterHotKey(System.IntPtr window, int id);
+[DllImport("user32.dll")] public static extern short GetAsyncKeyState(int key);
+[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern bool SetWindowPos(System.IntPtr window, System.IntPtr after, int x, int y, int cx, int cy, uint flags);
+[DllImport("user32.dll")] public static extern int GetWindowLong(System.IntPtr window, int index);
+[DllImport("user32.dll")] public static extern int SetWindowLong(System.IntPtr window, int index, int value);
+'@}
+
+$fpsFile=Join-Path $stateDir 'fps.txt'
+$uiFile=Join-Path $stateDir 'arayuz.json'
+$script:settings=@{Boost='F10';Restore='F11';Overlay='F12';ShowOverlay=$false;Screen=0}
+try{if(Test-Path -LiteralPath $uiFile){
+    $j=Get-Content -LiteralPath $uiFile -Raw | ConvertFrom-Json
+    foreach($k in @($script:settings.Keys)){if($null -ne $j.$k){$script:settings[$k]=$j.$k}}
+}}catch{}
+function SaveSettings { $script:settings | ConvertTo-Json | Set-Content -LiteralPath $uiFile -Encoding UTF8 }
+
+# ---- FPS sensoru (yonetici) ----
+$script:sensorStarted=$false
+function StartSensor {
+    if($script:sensorStarted){return}
+    Remove-Item -LiteralPath $fpsFile,"$fpsFile.stop" -ErrorAction SilentlyContinue
+    $script:sensorError=$false
+    try{
+        Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'Sensor.ps1')`" -OutFile `"$fpsFile`" -ParentPid $PID"
+        $script:sensorStarted=$true
+    }catch{AddLog (T 'fpsDenied')}
+}
+function StopSensor {
+    if($script:sensorStarted){Set-Content -LiteralPath "$fpsFile.stop" -Value '1';$script:sensorStarted=$false}
+}
+$script:fpsHistory=New-Object Collections.Generic.List[object]
+function ReadFps {
+    try{
+        if(-not (Test-Path -LiteralPath $fpsFile)){return $null}
+        if(((Get-Date)-(Get-Item -LiteralPath $fpsFile).LastWriteTime).TotalSeconds -gt 4){return $null}
+        $p=[IO.File]::ReadAllText($fpsFile) -split ';'
+        if($p[0] -eq 'HATA'){if(-not $script:sensorError){$script:sensorError=$true;AddLog (T 'fpsFailed' $p[1])};return $null}
+        if(-not $p[1]){return $null}
+        $inv=[Globalization.CultureInfo]::InvariantCulture
+        return [pscustomobject]@{Pid=[int]$p[0];Fps=[double]::Parse($p[1],$inv);Low=[double]::Parse($p[2],$inv);Ms=[double]::Parse($p[3],$inv);Time=Get-Date}
+    }catch{return $null}
+}
+# Son N saniyenin ortalamasi (ayni oyun icin)
+function AverageFps([int]$seconds) {
+    $from=(Get-Date).AddSeconds(-$seconds)
+    $rows=@($script:fpsHistory | Where-Object {$_.Time -gt $from -and $_.Pid -ne $PID})
+    if($rows.Count -lt 3){return $null}
+    $main=($rows | Group-Object Pid | Sort-Object Count -Descending | Select-Object -First 1)
+    return [pscustomobject]@{Pid=[int]$main.Name;Fps=[math]::Round(($main.Group | Measure-Object Fps -Average).Average,1)}
+}
+
+# ---- Gosterge penceresi ----
+[xml]$overlayXaml=@"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False"
+        ShowActivated="False" Focusable="False" SizeToContent="WidthAndHeight" FontFamily="Consolas">
+  <Border Background="#EB08090F" BorderBrush="#FF2D6F" BorderThickness="0,0,3,0" Padding="14,10">
+    <StackPanel Width="230">
+      <StackPanel x:Name="Values">
+        <TextBlock x:Name="OvGame" FontSize="11" Foreground="#FF7A9E" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="OvFps" FontSize="38" FontWeight="Bold" Foreground="#FF2D6F" Text="-- FPS"/>
+        <TextBlock x:Name="OvCompare" FontSize="13" FontWeight="Bold" Foreground="#FFC23D" Margin="0,0,0,6"/>
+        <TextBlock x:Name="OvText" FontSize="13" Foreground="#F2F3FF"/>
+      </StackPanel>
+      <TextBlock x:Name="OvToast" FontSize="13" FontWeight="Bold" Foreground="#FFC23D" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,6,0,0"/>
+    </StackPanel>
+  </Border>
+</Window>
+"@
+$overlay=[Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $overlayXaml))
+$ov=@{};foreach($n in 'Values','OvFps','OvText','OvToast','OvGame','OvCompare'){$ov[$n]=$overlay.FindName($n)}
+$overlayHandle=(New-Object Windows.Interop.WindowInteropHelper($overlay)).EnsureHandle()
+# Tiklamalar oyuna gecsin, odak calmasin, Alt-Tab'da gorunmesin.
+$style=[Buko.Native]::GetWindowLong($overlayHandle,-20)
+[void][Buko.Native]::SetWindowLong($overlayHandle,-20,$style -bor 0x20 -bor 0x80 -bor 0x80000 -bor 0x08000000)
+$script:toastUntil=[datetime]::MinValue
+
+# Secili ekranin (0 = oyunun oldugu ekran) sag ust kosesi; fiziksel piksel ile.
+function PlaceOverlay {
+    $screens=[Windows.Forms.Screen]::AllScreens
+    $n=[int]$script:settings.Screen
+    if($n -ge 1 -and $n -le $screens.Count){$screen=$screens[$n-1]}
+    else{$screen=[Windows.Forms.Screen]::FromHandle([Buko.Native]::GetForegroundWindow())}
+    $source=[Windows.PresentationSource]::FromVisual($overlay)
+    $scale=$(if($source){$source.CompositionTarget.TransformToDevice.M11}else{1})
+    $x=[int]($screen.Bounds.Right-$overlay.ActualWidth*$scale-12);$y=[int]($screen.Bounds.Top+12)
+    # HWND_TOPMOST, boyut ve odak degismeden
+    [void][Buko.Native]::SetWindowPos($overlayHandle,[IntPtr](-1),$x,$y,0,0,0x0011)
+}
+$overlay.Add_SizeChanged({PlaceOverlay})
+function UpdateOverlayVisibility {
+    $toast=(Get-Date) -lt $script:toastUntil
+    $ov.OvToast.Visibility=$(if($toast){'Visible'}else{'Collapsed'})
+    $ov.Values.Visibility=$(if($script:settings.ShowOverlay){'Visible'}else{'Collapsed'})
+    if($script:settings.ShowOverlay -or $toast){
+        if(-not $overlay.IsVisible){$overlay.Show();PlaceOverlay}
+    }elseif($overlay.IsVisible){$overlay.Hide()}
+}
+function Toast([string]$text,[int]$seconds=5) {
+    $ov.OvToast.Text=$text;$script:toastUntil=(Get-Date).AddSeconds($seconds);UpdateOverlayVisibility
+}
+# ---- Ac / kapa FPS karsilastirmasi: her oyun icin turbo kapali ve acik ortalamasi ----
+$compareFile=Join-Path $stateDir 'fps-karsilastirma.json'
+$script:compare=@{}
+try{if(Test-Path -LiteralPath $compareFile){
+    $j=Get-Content -LiteralPath $compareFile -Raw | ConvertFrom-Json
+    foreach($g in $j.PSObject.Properties){
+        $script:compare[$g.Name]=@{Off=New-Object Collections.Generic.List[double];On=New-Object Collections.Generic.List[double]}
+        foreach($v in @($g.Value.Off)){if($v){$script:compare[$g.Name].Off.Add($v)}}
+        foreach($v in @($g.Value.On)){if($v){$script:compare[$g.Name].On.Add($v)}}
+    }
+}}catch{}
+$script:lastGame=$null;$script:turboState=$null;$script:settleUntil=[datetime]::MinValue;$script:unsaved=0
+function SaveCompare {
+    try{if($script:compare.Count){$script:compare | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $compareFile -Encoding UTF8}}catch{}
+}
+function GameName($sample,$gpu) {
+    if(-not $sample -or $sample.Pid -eq $PID){return $null}
+    $p=Get-Process -Id $sample.Pid -ErrorAction SilentlyContinue
+    if(-not $p){return $null}
+    if($p.ProcessName -match '^(dwm|explorer|powershell|PresentMon|chrome|brave|msedge|firefox|opera|Discord|claude|Code|Cursor|ShellExperienceHost|SearchApp|ApplicationFrameHost|wallpaper32|wallpaper64|steamwebhelper|obs64)$'){return $null}
+    $path=ProcPath $p
+    if($gameNames -contains $p.ProcessName -or (IsGamePath $p.ProcessName $path) -or ($gpu -and $gpu[0] -ge 40)){return $p.ProcessName}
+    return $null
+}
+function Record([string]$game,[double]$fps) {
+    $on=HasPendingRestore
+    # Ac/kapa aninda 10 sn olcum alinmaz: gecis takilmasi ortalamayi bozmasin.
+    if($null -ne $script:turboState -and $on -ne $script:turboState){$script:settleUntil=(Get-Date).AddSeconds(10)}
+    $script:turboState=$on
+    if((Get-Date) -lt $script:settleUntil -or $script:job){return}
+    if(-not $script:compare[$game]){$script:compare[$game]=@{Off=New-Object Collections.Generic.List[double];On=New-Object Collections.Generic.List[double]}}
+    if($on){$list=$script:compare[$game].On}else{$list=$script:compare[$game].Off}
+    $list.Add($fps);while($list.Count -gt 180){$list.RemoveAt(0)}
+    $script:unsaved++;if($script:unsaved -ge 15){$script:unsaved=0;SaveCompare}
+}
+# {Off; On; Delta%} - yeterli ornek yoksa o taraf $null
+function Comparison([string]$game) {
+    $r=@{Off=$null;On=$null;Delta=$null}
+    $c=$script:compare[$game];if(-not $c){return $r}
+    if($c.Off.Count -ge 5){$r.Off=[math]::Round(($c.Off | Measure-Object -Average).Average)}
+    if($c.On.Count -ge 5){$r.On=[math]::Round(($c.On | Measure-Object -Average).Average)}
+    if($r.Off -and $r.On){$r.Delta=[math]::Round(($r.On-$r.Off)*100.0/$r.Off,1)}
+    return $r
+}
+
+# $cpu cagirandan gelir (saniyede bir kez olculur)
+function TickOverlay([double]$cpu,$ram,$gpu) {
+    $f=ReadFps
+    $game=GameName $f $gpu
+    if($f){$script:fpsHistory.Add($f);while($script:fpsHistory.Count -gt 120){$script:fpsHistory.RemoveAt(0)}}
+    if($game){$script:lastGame=$game;Record $game $f.Fps}
+    UpdateOverlayVisibility
+    if(-not ($script:settings.ShowOverlay -and $overlay.IsVisible)){return}
+    $ov.OvGame.Text="$(if($game){$game}else{T 'oWait'})   $(Get-Date -Format HH:mm)"
+    if($f){$ov.OvFps.Text="$([math]::Round($f.Fps)) FPS"}else{$ov.OvFps.Text='-- FPS'}
+    $c=Comparison $script:lastGame
+    $ov.OvCompare.Text="$(T 'oOff') $(if($c.Off){$c.Off}else{'--'})  |  $(T 'oOn') $(if($c.On){$c.On}else{'--'})$(if($null -ne $c.Delta){"  ($(Pct $c.Delta))"})"
+    $rows=@()
+    if($f){$rows+=,@((T 'oLow'),('{0:0} FPS' -f $f.Low));$rows+=,@((T 'oFrame'),('{0:0.0} ms' -f $f.Ms))}
+    $rows+=,@((T 'cpu'),(Pct $cpu))
+    $rows+=,@('RAM',('{0:0.0}/{1:0} GB' -f $ram[0],$ram[1]))
+    if($gpu){
+        $rows+=,@('GPU',(Pct $gpu[0]))
+        $rows+=,@((T 'oTemp'),('{0:0} C' -f $gpu[1]))
+        $rows+=,@('VRAM',('{0:0.0} GB' -f $gpu[2]))
+        $rows+=,@((T 'oCore'),('{0:0} MHz' -f $gpu[3]))
+        $rows+=,@((T 'oMem'),('{0:0} MHz' -f $gpu[4]))
+        $rows+=,@((T 'oPower'),('{0:0} W' -f $gpu[5]))
+    }
+    $rows+=,@('TURBO',$(if(HasPendingRestore){T 'oOn'}else{T 'oOff'}))
+    $lines=@($rows | ForEach-Object {'{0,-13}{1}' -f $_[0],$_[1]})
+    $ov.OvText.Text=$lines -join "`n"
+    PlaceOverlay
+}
+function ToggleOverlay {
+    $script:settings.ShowOverlay=-not $script:settings.ShowOverlay;SaveSettings
+    if($script:settings.ShowOverlay){StartSensor}elseif(-not $script:Options.InGame){StopSensor}
+    UpdateOverlayVisibility
+}
+
+# ---- Genel kisayollar ----
+function ParseKey([string]$text) {
+    $parts=$text -split '\+'
+    $mods=0x4000   # tus basili tutulunca tekrar etmesin
+    foreach($p in $parts[0..($parts.Count-1)]){switch($p){'Alt'{$mods=$mods -bor 1}'Ctrl'{$mods=$mods -bor 2}'Shift'{$mods=$mods -bor 4}}}
+    $key=[Windows.Input.KeyInterop]::VirtualKeyFromKey([Windows.Input.Key]$parts[-1])
+    return @{Mods=[uint32]$mods;Key=[uint32]$key}
+}
+function RegisterKeys($handle) {
+    $failed=@();$id=0
+    $script:polled=@{}
+    foreach($name in 'Boost','Restore','Overlay'){
+        $id++
+        [void][Buko.Native]::UnregisterHotKey($handle,$id)
+        try{$k=ParseKey $script:settings[$name]
+            if(-not [Buko.Native]::RegisterHotKey($handle,$id,$k.Mods,$k.Key)){
+                # Windows F12'yi hata ayiklayiciya ayirir: tus durumu ayrica izlenir.
+                if($script:settings[$name] -eq 'F12'){$script:polled[$id]=@{Key=123;Down=$false}}
+                else{$failed+=$script:settings[$name]}
+            }
+        }catch{$failed+=$script:settings[$name]}
+    }
+    return $failed
+}
+# Basildigi an (bir kez) kimligi dondurur
+function PollKeys {
+    foreach($id in @($script:polled.Keys)){
+        $down=([Buko.Native]::GetAsyncKeyState($script:polled[$id].Key) -band 0x8000) -ne 0
+        if($down -and -not $script:polled[$id].Down){$id}
+        $script:polled[$id].Down=$down
+    }
+}
+function UnregisterKeys($handle) { $script:polled=@{};1..3 | ForEach-Object {[void][Buko.Native]::UnregisterHotKey($handle,$_)} }
