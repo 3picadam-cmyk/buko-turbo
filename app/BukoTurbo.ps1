@@ -183,35 +183,56 @@ $init.Dispose()
 
         <Border Grid.Column="2" Style="{StaticResource Card}">
           <DockPanel>
-            <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="0,0,0,8">
-              <Button x:Name="TabSet" Content="{{tabSet}}" Padding="2,6"/>
-              <Button x:Name="TabMon" Content="{{tabMon}}" Padding="2,6"/>
-              <Button x:Name="TabKeys" Content="{{tabKeys}}" Padding="2,6"/>
+            <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,0,8">
+              <Button x:Name="TabSet" Content="{{tabSet}}" Padding="1,6" FontSize="11"/>
+              <Button x:Name="TabMon" Content="{{tabMon}}" Padding="1,6" FontSize="11"/>
+              <Button x:Name="TabOv" Content="{{tabOv}}" Padding="1,6" FontSize="11"/>
+              <Button x:Name="TabKeys" Content="{{tabKeys}}" Padding="1,6" FontSize="11"/>
             </UniformGrid>
             <Grid>
               <StackPanel x:Name="PanelSet">
-                <CheckBox x:Name="Apps" Content="{{o_Apps}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="AI" Content="{{o_AI}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="Launchers" Content="{{o_Launchers}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="Extra" Content="{{o_Extra}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="Monitor" Content="{{o_Monitor}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="Power" Content="{{o_Power}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="Tweaks" Content="{{o_Tweaks}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="Services" Content="{{o_Services}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="Wsl" Content="{{o_Wsl}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="Priority" Content="{{o_Priority}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="AutoGame" Content="{{o_AutoGame}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="InGame" Content="{{o_InGame}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="Gpu" Content="{{o_Gpu}}" Margin="0,3" FontSize="12.5"/>
-                <CheckBox x:Name="Ram" Content="{{o_Ram}}" Margin="0,3" FontSize="12.5"/>
+                <CheckBox x:Name="Apps" Content="{{o_Apps}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="CpuBoost" Content="{{o_CpuBoost}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Throttle" Content="{{o_Throttle}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Refresh" Content="{{o_Refresh}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="AI" Content="{{o_AI}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Launchers" Content="{{o_Launchers}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Extra" Content="{{o_Extra}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Monitor" Content="{{o_Monitor}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Power" Content="{{o_Power}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Tweaks" Content="{{o_Tweaks}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Services" Content="{{o_Services}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Wsl" Content="{{o_Wsl}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Priority" Content="{{o_Priority}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="AutoGame" Content="{{o_AutoGame}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="InGame" Content="{{o_InGame}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Gpu" Content="{{o_Gpu}}" Margin="0,2" FontSize="12"/>
+                <CheckBox x:Name="Ram" Content="{{o_Ram}}" Margin="0,2" FontSize="12"/>
               </StackPanel>
               <StackPanel x:Name="PanelMon" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource Head}" Text="{{monHead}}"/>
                 <StackPanel x:Name="MonitorList"/>
                 <TextBlock Foreground="#8E92B2" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,16" Text="{{monHint}}"/>
-                <TextBlock Style="{StaticResource Head}" Text="{{ovHead}}"/>
-                <Button x:Name="OverlayScreen"/>
-                <TextBlock Foreground="#8E92B2" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" Text="{{ovHint}}"/>
+                <Button x:Name="ScreensNow" Content="{{monNow}}" Margin="0,0,0,8"/>
+                <Button x:Name="ScreensBack" Content="{{monBack}}"/>
+              </StackPanel>
+              <StackPanel x:Name="PanelOv" Visibility="Collapsed">
+                <TextBlock Style="{StaticResource Head}" Text="{{ovCorner}}" Margin="0,0,0,4"/>
+                <UniformGrid Columns="4" Margin="0,0,0,8">
+                  <Button x:Name="CornerTL" Content="◤" Padding="0,3" Margin="0,0,4,0"/><Button x:Name="CornerTR" Content="◥" Padding="0,3" Margin="0,0,4,0"/>
+                  <Button x:Name="CornerBL" Content="◣" Padding="0,3" Margin="0,0,4,0"/><Button x:Name="CornerBR" Content="◢" Padding="0,3"/>
+                </UniformGrid>
+                <TextBlock Style="{StaticResource Head}" Text="{{ovScreenHead}}" Margin="0,0,0,4"/>
+                <Button x:Name="OverlayScreen" Padding="2,4" Margin="0,0,0,4"/>
+                <UniformGrid Columns="2" Margin="0,0,0,8">
+                  <Button x:Name="OvSize" Padding="2,4" Margin="0,0,4,0"/><Button x:Name="OvAlphaButton" Padding="2,4"/>
+                </UniformGrid>
+                <TextBlock Style="{StaticResource Head}" Text="{{ovShow}}" Margin="0,0,0,4"/>
+                <UniformGrid x:Name="ItemList" Columns="2"/>
+                <UniformGrid Columns="2" Margin="0,6,0,4">
+                  <Button x:Name="OvOnly" Content="{{ovOnly}}" Padding="2,4" Margin="0,0,4,0"/><Button x:Name="OvAll" Content="{{ovAll}}" Padding="2,4"/>
+                </UniformGrid>
+                <TextBlock Foreground="#8E92B2" FontSize="10.5" TextWrapping="Wrap" Text="{{ovHint}}"/>
               </StackPanel>
               <StackPanel x:Name="PanelKeys" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource Head}" Text="{{keyHead}}"/>
@@ -242,6 +263,7 @@ $init.Dispose()
         <Button x:Name="Report" Content="{{bReport}}" Margin="0,0,8,0"/>
         <Button x:Name="Heavy" Content="{{bHeavy}}" Margin="0,0,8,0"/>
         <Button x:Name="Check" Content="{{bCheck}}" Margin="0,0,8,0"/>
+        <Button x:Name="Analyze" Content="{{bAnalyze}}" Margin="0,0,8,0"/>
         <Button x:Name="Quit" Content="{{bQuit}}"/>
       </StackPanel>
     </Grid>
@@ -250,8 +272,15 @@ $init.Dispose()
   </Viewbox>
 </Window>
 "@
+$xns='http://schemas.microsoft.com/winfx/2006/xaml'
+$script:localized=@();$auto=0
 foreach($node in $xaml.SelectNodes('//@Text | //@Content')){
-    if($node.Value -match '^\{\{(\w+)\}\}$'){$node.Value=T $Matches[1]}
+    if($node.Value -match '^\{\{(\w+)\}\}$'){
+        $key=$Matches[1];$element=$node.OwnerElement
+        $name=$element.GetAttribute('Name',$xns)
+        if(-not $name){$name="L$((++$auto))";[void]$element.SetAttribute('Name',$xns,$name)}
+        $script:localized+=,@($name,$node.LocalName,$key);$node.Value=T $key
+    }
 }
 $window=[Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 # Viewbox tasarimi her ekrana sigdirir; kaydirma cubugu yok.
@@ -350,7 +379,7 @@ function ShowResults {
 
 # ---- Is yonetimi ----
 $script:job=$null
-$buttons='Turbo','Restore','Preview','Report','Heavy','Check'
+$buttons='Turbo','Restore','Preview','Report','Heavy','Check','Analyze','ScreensNow','ScreensBack'
 function RefreshState {
     $pending=HasPendingRestore
     $ui.Restore.IsEnabled=$pending -and -not $script:job
@@ -370,12 +399,13 @@ function StartJob([string]$command) {
     foreach($b in $buttons){$ui[$b].IsEnabled=$false}
     $ps=[PowerShell]::Create();$ps.Runspace=$runspace
     [void]$ps.AddScript({
-        param($command,$options)
+        param($command,$options,$lang)
         try{
+            if($lang -ne $script:Lang){SetLanguage $lang}
             foreach($k in @($options.Keys)){$script:Options[$k]=$options[$k]}
             & ([scriptblock]::Create($command))
         }catch{Say (T 'error' $_.Exception.Message)}
-    }).AddArgument($command).AddArgument($script:Options.Clone())
+    }).AddArgument($command).AddArgument($script:Options.Clone()).AddArgument($script:Lang)
     $script:job=@{Shell=$ps;Handle=$ps.BeginInvoke()}
     if($command -eq 'PrepareGameSession'){$ui.TurboText.Text=(T 'working')}
     UpdateAnimation
@@ -385,6 +415,15 @@ function FinishJob {
     $script:job.Shell.Dispose();$script:job=$null
     foreach($b in $buttons){$ui[$b].IsEnabled=$true}
     RefreshState;ShowResults;UpdateAnimation
+    if($ui.PanelMon.Visibility -eq 'Visible'){ShowMonitors}
+    if(Test-Path -LiteralPath $analysisFile){ApplyAnalysis}
+}
+function ApplyAnalysis {
+    try{$r=Get-Content -LiteralPath $analysisFile -Raw | ConvertFrom-Json
+        foreach($k in @($script:Options.Keys)){if($null -ne $r.$k -and $ui[$k].IsEnabled){$ui[$k].IsChecked=[bool]$r.$k;$script:Options[$k]=[bool]$r.$k}}
+        SaveOptions
+    }catch{}
+    Remove-Item -LiteralPath $analysisFile
 }
 
 $poll=New-Object Windows.Threading.DispatcherTimer
@@ -416,6 +455,9 @@ $ui.Restore.Add_Click({StartJob 'RestoreSession'})
 $ui.Preview.Add_Click({OpenLog;StartJob 'CleanupPreview'})
 $ui.Report.Add_Click({OpenLog;StartJob 'UsageReport'})
 $ui.Check.Add_Click({OpenLog;StartJob 'FpsCheck'})
+$ui.Analyze.Add_Click({OpenLog;StartJob 'RunAnalysis'})
+$ui.ScreensNow.Add_Click({StartJob 'ScreensOff'})
+$ui.ScreensBack.Add_Click({StartJob 'ScreensOn'})
 $ui.Heavy.Add_Click({OpenLog;StartJob 'if(GameRunning){Say (T ''closeGame'')}else{SelectHeavyApps}'})
 function OpenLog{$ui.LogCard.Visibility='Visible';$ui.Details.Content=(T 'bLogClose')}
 $ui.Details.Add_Click({
@@ -424,7 +466,7 @@ $ui.Details.Add_Click({
 $ui.Header.Add_MouseLeftButtonDown({try{$window.DragMove()}catch{}})
 $ui.Min.Add_Click({$window.WindowState='Minimized'})
 $ui.Close.Add_Click({$window.Close()})
-$ui.Os.Text=$(if($isWin11){'Windows 11'}else{'Windows 10'})
+$ui.Os.Text="$(if($isWin11){'Windows 11'}else{'Windows 10'})  ·  v2.0.1"
 $window.Add_Activated({UpdateAnimation})
 $window.Add_Deactivated({UpdateAnimation})
 $window.Add_StateChanged({UpdateAnimation})
@@ -552,13 +594,14 @@ $source.AddHook({param($h,$msg,$wParam,$lParam,[ref]$handled)
 })
 # ---- Sekmeler ----
 function ShowTab([string]$name) {
-    foreach($t in 'Set','Mon','Keys'){
+    foreach($t in 'Set','Mon','Ov','Keys'){
         $ui["Panel$t"].Visibility=$(if($t -eq $name){'Visible'}else{'Collapsed'})
         $ui["Tab$t"].Background=Brush $(if($t -eq $name){'#C4245A'}else{'#171927'})
     }
     if($name -eq 'Mon'){ShowMonitors}
+    if($name -eq 'Ov'){ShowOverlayPanel}
 }
-$ui.TabSet.Add_Click({ShowTab 'Set'});$ui.TabMon.Add_Click({ShowTab 'Mon'});$ui.TabKeys.Add_Click({ShowTab 'Keys'})
+$ui.TabSet.Add_Click({ShowTab 'Set'});$ui.TabOv.Add_Click({ShowTab 'Ov'});$ui.TabMon.Add_Click({ShowTab 'Mon'});$ui.TabKeys.Add_Click({ShowTab 'Keys'})
 
 # ---- Ekran secimi ----
 function ShowMonitors {
@@ -582,12 +625,36 @@ function ShowMonitors {
             [void]$ui.MonitorList.Children.Add($c)
         }
     }
-    ShowOverlayScreen
+    $ui.ScreensNow.IsEnabled=-not (Test-Path -LiteralPath $displayBackup) -and -not $script:job
+    $ui.ScreensBack.IsEnabled=(Test-Path -LiteralPath $displayBackup) -and -not $script:job
 }
 function ShowOverlayScreen {
     $n=[int]$script:settings.Screen;$screens=[Windows.Forms.Screen]::AllScreens
     $ui.OverlayScreen.Content=$(if($n -ge 1 -and $n -le $screens.Count){"$(T 'screenN') $n  ($($screens[$n-1].Bounds.Width)x$($screens[$n-1].Bounds.Height))"}else{T 'gameScreen'})
 }
+# ---- Overlay tab ----
+function ShowOverlayPanel {
+    ShowOverlayScreen
+    foreach($c in 'TL','TR','BL','BR'){$ui["Corner$c"].Background=Brush $(if($script:settings.Corner -eq $c){'#C4245A'}else{'#171927'})}
+    $ui.OvSize.Content="$(T 'ovSize'): $(@('S','M','L')[[int]$script:settings.Size])"
+    $ui.OvAlphaButton.Content="$(T 'ovAlpha'): $(Pct $script:settings.Alpha)"
+    $ui.ItemList.Children.Clear()
+    foreach($name in $itemNames){
+        $box=New-Object Windows.Controls.CheckBox
+        $text=New-Object Windows.Controls.TextBlock;$text.Text=T "i$name";$text.TextWrapping='Wrap'
+        $box.Content=$text;$box.Tag=$name;$box.FontSize=10.5;$box.Margin='0,1,8,1';$box.IsChecked=$script:items[$name]
+        $box.Add_Click({param($s,$e) $script:items[$s.Tag]=[bool]$s.IsChecked;SaveSettings})
+        [void]$ui.ItemList.Children.Add($box)
+    }
+}
+foreach($c in 'TL','TR','BL','BR'){
+    $ui["Corner$c"].Tag=$c
+    $ui["Corner$c"].Add_Click({param($s,$e) $script:settings.Corner=$s.Tag;SaveSettings;ShowOverlayPanel;ApplyOverlayStyle})
+}
+$ui.OvSize.Add_Click({$script:settings.Size=([int]$script:settings.Size+1)%3;SaveSettings;ShowOverlayPanel;ApplyOverlayStyle})
+$ui.OvAlphaButton.Add_Click({$script:settings.Alpha=$(if([int]$script:settings.Alpha -le 45){92}elseif([int]$script:settings.Alpha -le 65){45}elseif([int]$script:settings.Alpha -le 80){65}else{80});SaveSettings;ShowOverlayPanel;ApplyOverlayStyle})
+$ui.OvOnly.Add_Click({foreach($n in $itemNames){$script:items[$n]=$false};SaveSettings;ShowOverlayPanel})
+$ui.OvAll.Add_Click({foreach($n in $itemNames){$script:items[$n]=$true};SaveSettings;ShowOverlayPanel})
 $ui.OverlayScreen.Add_Click({
     $script:settings.Screen=([int]$script:settings.Screen+1)%([Windows.Forms.Screen]::AllScreens.Count+1)
     SaveSettings;ShowOverlayScreen
@@ -599,8 +666,12 @@ function ShowLive($cpu,$ram,$gpu) {
     $ui.RamVal.Text='RAM   {0:0.0} / {1:0} GB' -f $ram[0],$ram[1];$ui.RamBar.Value=$ram[0]*100/$ram[1]
     if($gpu){
         $ui.GpuVal.Text='{0}   {1}' -f (T 'gpu'),(Pct $gpu[0]);$ui.GpuBar.Value=$gpu[0]
-        $ui.TempVal.Text='{0:0} °C   VRAM {1:0.0} GB   {2:0} W   {3:0} MHz' -f $gpu[1],$gpu[2],$gpu[5],$gpu[3]
-    }else{$ui.GpuVal.Text="$(T 'gpu')   $(T 'nvidiaOnly')"}
+        $parts=@()
+        if($gpu[1] -ge 0){$parts+='{0:0} °C' -f $gpu[1]}
+        $parts+='VRAM {0:0.0} GB' -f $gpu[2]
+        if($gpu[5] -ge 0){$parts+='{0:0} W' -f $gpu[5];$parts+='{0:0} MHz' -f $gpu[3]}
+        $ui.TempVal.Text=$parts -join '   '
+    }else{$ui.GpuVal.Text="$(T 'gpu')"}
     if($script:lastGame){$game=$script:lastGame}else{$game=@($script:compare.Keys)[0]}
     if($Demo){$ui.FpsGame.Text='FPS: Demo';$ui.FpsOff.Text='142';$ui.FpsOn.Text='157';$ui.FpsDelta.Text=(T 'delta' 10.6);return}
     if($game){
@@ -630,7 +701,7 @@ $second=New-Object Windows.Threading.DispatcherTimer
 $second.Interval=[TimeSpan]::FromSeconds(1)
 $second.Add_Tick({try{
     if($showEvent.WaitOne(0)){ShowMain}
-    $cpu=[BukoGauge]::Cpu();$ram=[BukoGauge]::Ram();$gpu=[BukoGauge]::Gpu()
+    $cpu=[BukoGauge]::Cpu();$ram=[BukoGauge]::Ram();$gpu=GpuRead
     TickOverlay $cpu $ram $gpu;CheckFpsTest;AutoMode
     if($window.IsVisible -and $window.WindowState -ne 'Minimized'){ShowLive $cpu $ram $gpu}
     if($script:quitAfter -and -not $script:job){$script:quitAfter=$false;if(-not (HasPendingRestore)){QuitApp}}
@@ -638,28 +709,48 @@ $second.Add_Tick({try{
 
 RefreshState;ShowResults
 if(HasPendingRestore){AddLog (T 'pending')}else{AddLog (T 'ready')}
-# ---- Language: saved, then the app restarts so every text is rebuilt ----
-$script:restartLang=$false
+# ---- Language: flags; everything is re-read and redrawn in place ----
+$flagArt=@{
+    tr='<Rectangle Canvas.Left="0" Canvas.Top="0" Width="24" Height="16" Fill="#E30A17"/><Ellipse Canvas.Left="4" Canvas.Top="4" Width="8" Height="8" Fill="White"/><Ellipse Canvas.Left="6" Canvas.Top="4.8" Width="6.4" Height="6.4" Fill="#E30A17"/><Polygon Points="13,8 17.4,6.6 14.7,10.3 14.7,5.7 17.4,9.4" Fill="White" FillRule="Nonzero"/>'
+    en='<Rectangle Canvas.Left="0" Canvas.Top="0" Width="24" Height="16" Fill="#012169"/><Path Data="M0,0 L24,16 M24,0 L0,16" Stroke="White" StrokeThickness="3.4"/><Path Data="M0,0 L24,16 M24,0 L0,16" Stroke="#C8102E" StrokeThickness="1.3"/><Rectangle Canvas.Left="9" Width="6" Height="16" Fill="White"/><Rectangle Canvas.Top="5" Width="24" Height="6" Fill="White"/><Rectangle Canvas.Left="10.3" Width="3.4" Height="16" Fill="#C8102E"/><Rectangle Canvas.Top="6.3" Width="24" Height="3.4" Fill="#C8102E"/>'
+    de='<Rectangle Canvas.Left="0" Canvas.Top="0" Width="24" Height="5.4" Fill="#111111"/><Rectangle Canvas.Left="0" Canvas.Top="5.3" Width="24" Height="5.4" Fill="#DD0000"/><Rectangle Canvas.Left="0" Canvas.Top="10.6" Width="24" Height="5.4" Fill="#FFCE00"/>'
+    es='<Rectangle Canvas.Left="0" Canvas.Top="0" Width="24" Height="16" Fill="#AA151B"/><Rectangle Canvas.Left="0" Canvas.Top="4" Width="24" Height="8" Fill="#F1BF00"/>'
+    fr='<Rectangle Canvas.Left="0" Canvas.Top="0" Width="8" Height="16" Fill="#0055A4"/><Rectangle Canvas.Left="8" Canvas.Top="0" Width="8" Height="16" Fill="#FFFFFF"/><Rectangle Canvas.Left="16" Canvas.Top="0" Width="8" Height="16" Fill="#EF4135"/>'
+    ru='<Rectangle Canvas.Left="0" Canvas.Top="0" Width="24" Height="5.4" Fill="#FFFFFF"/><Rectangle Canvas.Left="0" Canvas.Top="5.3" Width="24" Height="5.4" Fill="#0039A6"/><Rectangle Canvas.Left="0" Canvas.Top="10.6" Width="24" Height="5.4" Fill="#D52B1E"/>'
+}
+function MarkLanguage { foreach($b in $ui.Langs.Children){$b.Background=Brush $(if($b.Tag -eq $script:Lang){'#C4245A'}else{'#171927'})} }
+function ApplyLanguage([string]$code) {
+    if($script:job -or $code -eq $script:Lang){return}
+    SetLanguage $code
+    Set-Content -LiteralPath $langFile -Value $code -Encoding ASCII
+    foreach($l in $script:localized){$window.FindName($l[0]).($l[1])=T $l[2]}
+    if(-not $hasNvidia){$ui.Gpu.Content=(T 'gpuNo')}
+    $keyNames.KeyBoost[1]=T 'kBoost';$keyNames.KeyRestore[1]=T 'kRestore';$keyNames.KeyOverlay[1]=T 'kOverlay'
+    $menuKeys='trayOpen','kBoost','kRestore','trayOverlay','bQuit'
+    for($n=0;$n -lt $menuKeys.Count;$n++){$menu.Items[$n].Text=T $menuKeys[$n]}
+    $ui.Details.Content=T $(if($ui.LogCard.Visibility -eq 'Visible'){'bLogClose'}else{'bLog'})
+    RefreshState;ShowResults;ShowKeys;ShowMonitors;ShowOverlayPanel;MarkLanguage
+    $ui.Status.Text=T $(if(HasPendingRestore){'pending'}else{'ready'})
+}
 foreach($code in $languages){
     $button=New-Object Windows.Controls.Button
-    $button.Content=$code.ToUpper();$button.Tag=$code;$button.Width=34;$button.Height=28;$button.Padding='0';$button.Margin='1,0';$button.FontSize=11
-    if($code -eq $script:Lang){$button.Background=Brush '#C4245A'}
-    $button.Add_Click({param($s,$e)
-        if($script:job -or $s.Tag -eq $script:Lang){return}
-        Set-Content -LiteralPath $langFile -Value $s.Tag -Encoding ASCII
-        $script:restartLang=$true;$script:exiting=$true
-        [Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown()
-    })
+    $button.Tag=$code;$button.Width=50;$button.Height=28;$button.Padding='0';$button.Margin='1,0';$button.FontSize=10
+    $button.Content=[Windows.Markup.XamlReader]::Parse("<StackPanel xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Orientation='Horizontal'><Canvas Width='24' Height='16' ClipToBounds='True' Margin='0,0,4,0'>$($flagArt[$code])</Canvas><TextBlock Text='$($code.ToUpper())' VerticalAlignment='Center'/></StackPanel>")
+    $button.Add_Click({param($s,$e) ApplyLanguage $s.Tag})
     [void]$ui.Langs.Children.Add($button)
 }
+MarkLanguage
 
 ApplyKeys
 if(-not $Snapshot -and -not $SelfTest){
     $tray.Visible=$true
+    Set-Content -LiteralPath (Join-Path $stateDir 'app.pid') -Value $PID
     if($script:settings.ShowOverlay -or $script:Options.InGame){StartSensor}
 }
 $ui.InGame.Add_Click({if($ui.InGame.IsChecked){$script:Options.InGame=$true;SaveOptions;StartSensor}else{$script:Options.InGame=$false;SaveOptions;if(-not $script:settings.ShowOverlay){StopSensor}}})
+ApplyOverlayStyle
 $second.Start()
+if(-not $Snapshot -and -not $SelfTest -and -not (Test-Path -LiteralPath $optionFile)){OpenLog;StartJob 'RunAnalysis'}
 if($SelfTest){
     # Yalniz geri alinabilir, uygulama kapatmayan adimlar: hazirla, sonra geri al.
     foreach($k in 'Apps','AI','Wsl','Services','Gpu','Ram'){$ui[$k].IsChecked=$false}
@@ -676,6 +767,8 @@ if($SelfTest){
             default{Write-Host "ARAYUZ CANLI KALDI (tik=$script:frames)";Write-Host "KISAYOL HATASI: $((RegisterKeys $handle) -join ',')"
                 $window.Close();Write-Host "TEPSIYE: gorunur=$($window.IsVisible)";ShowMain;Write-Host "GERI: gorunur=$($window.IsVisible)"
                 $script:settings.ShowOverlay=$true;TickOverlay 5 ([BukoGauge]::Ram()) ([BukoGauge]::Gpu());Write-Host "GOSTERGE: $($overlay.IsVisible) | $($ov.OvText.Text -replace "`n",' | ')"
+                $before=$script:Lang;ShowTab 'Ov'
+                foreach($code in 'en','ru',$before){ApplyLanguage $code;Write-Host "DIL $($script:Lang): $($ui.TabOv.Content) | $($ui.Restore.Content) | $($ui.Status.Text) | $($menu.Items[0].Text) | $($ui.ItemList.Children[0].Content.Text) | pencere=$($window.IsVisible)"}
                 Write-Host $ui.LogBox.Text;$test.Stop();QuitApp}
         }
     })
@@ -699,12 +792,6 @@ if(-not $Hidden){$window.Show();[void]$window.Activate()}
 [Windows.Threading.Dispatcher]::Run()
 UnregisterKeys $handle;SaveCompare;StopSensor;$overlay.Close();$tray.Visible=$false;$tray.Dispose()
 $runspace.Close()
-if($script:restartLang){
-    $mutex.Dispose();$showEvent.Dispose()
-    $exe=Join-Path $appRoot 'BUKO Turbo.exe'
-    if(Test-Path -LiteralPath $exe){Start-Process -FilePath $exe}
-    else{Start-Process powershell.exe -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$PSCommandPath`""}
-}
 }catch{
     if($Snapshot -or $SelfTest){throw}
     [void][Windows.MessageBox]::Show("BUKO Turbo:`n$($_.Exception.Message)",'BUKO Turbo','OK','Error')

@@ -4,12 +4,16 @@
 
 Tek tuşla bilgisayarı oyuna hazırlar, tek tuşla her şeyi eski haline getirir.
 
-![BUKO Turbo](assets/screenshot.png)
+![BUKO Turbo](assets/banner.png)
+
+![Ana pencere](assets/screenshot.png)
 
 ## Kullanım
 
-1. [Son sürümden](../../releases/latest) `BUKO-Turbo.zip` indir, bir klasöre çıkar.
-2. `BUKO Turbo.exe` çalıştır. Dil sağ üstten seçilir (6 dil).
+1. [Son sürümden](../../releases/latest) `BUKO-Turbo-Setup.exe` indir ve kur. Kurulum Windows diline göre
+   açılır, masaüstüne kısayol koyar, uygulama kurulduğu dilde başlar. Yönetici izni yalnız kurulumda
+   istenir; sonrasında FPS göstergesi onaysız açılır.
+2. Kurmadan kullanmak istersen `BUKO-Turbo.zip` indir, klasöre çıkar, `BUKO Turbo.exe` çalıştır.
 3. Ortadaki **HIZLANDIR** butonu ya da **F10** (iki kez). Geri almak için **ESKİ HALİNE DÖN** ya da **F11**.
 4. **F12**: sağ üstte FPS göstergesi. Turbo kapalı ve açık ortalamaları yan yana çıkar.
 
@@ -17,9 +21,10 @@ Pencereyi kapatınca sağ alttaki simgede kalır; tam çıkış **Tamamen kapat*
 
 ## Sekmeler
 
-- **AYARLAR:** neyin kapanacağı. "Oyun içinde izin penceresi çıkmasın" açıksa yönetici yardımcısı
+- **AYARLAR:** neyin kapanacağı; işlemci turbo planı, verimlilik modu, en yüksek Hz. "Oyun içinde izin penceresi çıkmasın" açıksa yönetici yardımcısı
   bir kez izin alır; oyun sırasında servis adımı izin penceresi açmadan çalışır.
-- **EKRANLAR:** hangi monitörlerin kapanacağı ve göstergenin hangi ekranda duracağı.
+- **EKRANLAR:** hangi monitörlerin kapanacağı; hızlandırmadan da kapatıp açabilirsin.
+- **GÖSTERGE:** köşe, ekran, boyut, saydamlık, hangi satırların görüneceği, sadece FPS.
 - **KISAYOLLAR:** tuşları değiştirme.
 
 ## Anti-cheat
@@ -34,6 +39,10 @@ EXE imzalı değil (sertifika paralı). Sürümler bu kaynaktan GitHub Actions i
 derlenir; `SHA256.txt` ile karşılaştırabilir ya da `build.ps1` ile kendin derleyebilirsin.
 
 ## Sınırlar
+
+- Sürücü kare üretimi (AFMF, Smooth Motion) ayrı "ekrandaki FPS" satırıyla görünür. Oyun içi DLSS/FSR
+  kare üretimi gerçek/üretilmiş diye ayrılamaz (bunun için oyuna erişmek gerekir).
+- AMD kartta saat/güç okuma ve GPU hız aşırtma yok; AMD donanımında test edilmedi.
 
 - "Özel tam ekran" oyunda gösterge görünmez: çerçevesiz pencere kullan ya da göstergeyi ikinci ekrana al.
 - Kapanan uygulamadaki kaydedilmemiş işler geri gelmez.

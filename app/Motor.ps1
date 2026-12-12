@@ -21,11 +21,17 @@ $langFile=Join-Path $stateDir 'language.txt'
 $languages='tr','en','de','es','fr','ru'
 $script:Lang=$null
 if(Test-Path -LiteralPath $langFile){$script:Lang=(Get-Content -LiteralPath $langFile -Raw).Trim()}
+$installed=Join-Path $appRoot 'default-language.txt'
+if($languages -notcontains $script:Lang -and (Test-Path -LiteralPath $installed)){$script:Lang=(Get-Content -LiteralPath $installed -Raw).Trim()}
 if($languages -notcontains $script:Lang){
     $culture=(Get-UICulture).TwoLetterISOLanguageName
     $script:Lang=$(if($languages -contains $culture){$culture}else{'en'})
 }
 $script:Text=Get-Content -LiteralPath (Join-Path $appRoot "lang\$($script:Lang).json") -Raw -Encoding UTF8 | ConvertFrom-Json
+function SetLanguage([string]$code) {
+    $script:Lang=$code
+    $script:Text=Get-Content -LiteralPath (Join-Path $appRoot "lang\$code.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+}
 function T([string]$key) { $value=$script:Text.$key; if($null -eq $value){return $key}; if($args.Count){return ($value -f $args)}; return $value }
 if(-not ('BukoProc' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'Native.cs')}
 # Turkish writes the percent sign first.
@@ -33,7 +39,7 @@ function Pct($v) { $n=[math]::Round([double]$v,1); if($script:Lang -eq 'tr'){"%$
 function ProcPath($p) { [BukoProc]::Path($p.Id) }
 $monitorFile=Join-Path $stateDir 'ekran-secimi.json'
 $script:LogSink=$null
-$script:Options=@{Monitor=$true;Power=$true;Apps=$true;AI=$true;Wsl=$true;Tweaks=$true;Services=$true;Ram=$false;Priority=$true;Gpu=$false;Extra=$true;Launchers=$false;AutoGame=$false;InGame=$false}
+$script:Options=@{Monitor=$true;Power=$true;Apps=$true;AI=$true;Wsl=$true;Tweaks=$true;Services=$true;Ram=$false;Priority=$true;Gpu=$false;Extra=$true;Launchers=$false;AutoGame=$false;InGame=$false;CpuBoost=$true;Throttle=$true;Refresh=$true}
 if(Test-Path -LiteralPath $optionFile){
     try{$o=Get-Content -LiteralPath $optionFile -Raw | ConvertFrom-Json
         foreach($k in @($script:Options.Keys)){if($null -ne $o.$k){$script:Options[$k]=[bool]$o.$k}}}catch{}
@@ -94,7 +100,7 @@ function CloseSecurityWindows {
 }
 # Ek arka plan: telefon baglantisi, bulut esitleme, Xbox, Adobe (Windows 10 ve 11)
 $extraNames=@('PhoneExperienceHost','CrossDeviceService','XboxPcApp','Cortana','GoogleDriveFS','Dropbox',
- 'Adobe Desktop Service','CCLibrary','CoreSync','AdobeCollabSync','acrotray','Skype')
+ 'RadeonSoftware','Adobe Desktop Service','CCLibrary','CoreSync','AdobeCollabSync','acrotray','Skype')
 $isWin11=[Environment]::OSVersion.Version.Build -ge 22000
 
 # Windows 11: pencereli/cercevesiz DirectX 10-11 oyunlari icin gecikme iyilestirmesi (geri alinir)
@@ -311,11 +317,11 @@ function SaveState($st) {
     Move-Item -LiteralPath $tmp -Destination $stateFile -Force
 }
 function HasPendingRestore {
-    (Test-Path -LiteralPath $stateFile) -or (Test-Path -LiteralPath $displayBackup) -or (Test-Path -LiteralPath $powerBackup) -or (Test-Path -LiteralPath $serviceFile) -or (Test-Path -LiteralPath $gpuFile) -or (Test-Path -LiteralPath (Join-Path $stateDir 'admin-registry.json'))
+    (Test-Path -LiteralPath $stateFile) -or (Test-Path -LiteralPath $displayBackup) -or (Test-Path -LiteralPath $powerBackup) -or (Test-Path -LiteralPath $serviceFile) -or (Test-Path -LiteralPath $gpuFile) -or (Test-Path -LiteralPath (Join-Path $stateDir 'admin-registry.json')) -or (Test-Path -LiteralPath $throttleFile) -or (Test-Path -LiteralPath $refreshFile)
 }
 
 # Yalniz kullanicinin gozle gordugu uygulamalar geri acilir; yardimci surecler acilmaz.
-$relaunchAlways='^(GoogleDriveFS|Dropbox|Discord|Steam|wallpaper32|wallpaper64|OneDrive|Spotify|Telegram|WhatsApp|ms-teams|Teams|EpicGamesLauncher|ollama app|Claude|ChatGPT)$'
+$relaunchAlways='^(RadeonSoftware|GoogleDriveFS|Dropbox|Discord|Steam|wallpaper32|wallpaper64|OneDrive|Spotify|Telegram|WhatsApp|ms-teams|Teams|EpicGamesLauncher|ollama app|Claude|ChatGPT)$'
 $relaunchWindowed='^(brave|chrome|msedge|firefox|opera|UbisoftConnect|upc|EADesktop|Cursor|Windsurf|Kiro|Trae|OpenCode|LM Studio|Code|Obsidian|IDMan)$'
 function Remember($p) {
     try{
@@ -428,12 +434,26 @@ $aliveFile=Join-Path $stateDir 'helper-alive.txt'
 function HelperAlive {
     (Test-Path -LiteralPath $aliveFile) -and ((Get-Date)-(Get-Item -LiteralPath $aliveFile).LastWriteTime).TotalSeconds -lt 5
 }
+$helperTask='BukoTurboHelper'
+# The task is used only when it points at this very copy of the program.
+function TaskReady {
+    try{$t=Get-ScheduledTask -TaskName $helperTask -ErrorAction Stop
+        return [bool](@($t.Actions)[0].Arguments -like "*$(Join-Path $PSScriptRoot 'Sensor.ps1')*")}catch{return $false}
+}
+function StartHelperTask {
+    Set-Content -LiteralPath (Join-Path $stateDir 'app.pid') -Value $PID
+    Start-ScheduledTask -TaskName $helperTask -ErrorAction Stop
+}
 function RunAdmin([string]$action,[switch]$Purge) {
     $flags=@()
     if($Purge){$flags+='-PurgeRam'}
     if(-not $script:Options.Services){$flags+='-NoServices'}
     if($action -eq 'Stop' -and $script:Options.Gpu){$flags+='-Gpu'}
     Remove-Item -LiteralPath $gpuError -ErrorAction SilentlyContinue
+    if(-not (HelperAlive) -and (TaskReady)){
+        StartHelperTask
+        foreach($i in 1..80){Start-Sleep -Milliseconds 250;if(HelperAlive){break}}
+    }
     if(HelperAlive){
         $request=Join-Path $stateDir 'admin-request.txt';$answer=Join-Path $stateDir 'admin-answer.txt'
         Remove-Item -LiteralPath $answer -ErrorAction SilentlyContinue
@@ -474,9 +494,23 @@ function GpuStatus {
 $gameNames=@('larp','darner','victory','ReVIctory','foxhound','game_scarlett_master','GTA5','GTA5_Enhanced','RDR2','FiveM_GTAProcess','cs2','VALORANT-Win64-Shipping','FortniteClient-Win64-Shipping','r5apex','RainbowSix','cod','League of Legends','RobloxPlayerBeta','Minecraft.Windows','PUBG','TslGame')
 # Games with anti-cheat are left completely alone: no handle is opened, nothing is changed.
 $antiCheatGames='^(cs2|csgo|VALORANT.*|League of Legends|LeagueClient.*|FortniteClient.*|r5apex.*|RainbowSix.*|cod.*|bf.*|FC2\d|TslGame|PUBG|RobloxPlayerBeta|GTA5.*|FiveM.*|RDR2|Rust|RustClient|EscapeFromTarkov|DeadByDaylight.*|destiny2|Overwatch|RocketLeague|Marvel.*|DeltaForce.*|GenshinImpact|StarRail|ZenlessZoneZero)$'
+function HasAntiCheat([string]$path) {
+    $dir=Split-Path $path
+    foreach($level in 1..4){
+        if(-not $dir -or $dir -match '\\(steamapps\\common|Epic Games|Riot Games|XboxGames|Games)$'){break}
+        foreach($name in 'EasyAntiCheat','EasyAntiCheat_EOS','BattlEye','AntiCheat','anticheatexpert','GameGuard','XIGNCODE'){
+            if(Test-Path -LiteralPath (Join-Path $dir $name)){return $true}
+        }
+        $dir=Split-Path $dir
+    }
+    return $false
+}
 function BoostGame {
-    foreach($p in @(Get-Process -Name $gameNames -ErrorAction SilentlyContinue)){
-        if($p.ProcessName -match $antiCheatGames){continue}
+    foreach($p in @(Get-Process | Where-Object {$gameNames -contains $_.ProcessName -or $_.MainWindowHandle -ne 0})){
+        $path=ProcPath $p
+        if($gameNames -notcontains $p.ProcessName -and -not (IsGamePath $p.ProcessName $path)){continue}
+        if($path -and (HasPendingRestore)){PreferFastGpu $path}
+        if($p.ProcessName -match $antiCheatGames -or ($path -and (HasAntiCheat $path))){continue}
         try{if($p.PriorityClass -eq 'Normal'){$p.PriorityClass='AboveNormal';Say (T 'gamePriority' $p.ProcessName)}}catch{}
     }
 }
@@ -549,12 +583,14 @@ function PrepareGameSession {
     if($inGame){Say (T 'inGame')}
     if($script:Options.Services -or $script:Options.Ram -or $script:Options.Gpu){
         # During a game only the already-running helper may do this; a prompt would tab you out.
-        if($inGame -and -not (HelperAlive)){Say (T 'inGameNoAdmin')}else{Step 'Admin' {AdminPrepare}}
+        if($inGame -and -not (HelperAlive) -and -not (TaskReady)){Say (T 'inGameNoAdmin')}else{Step 'Admin' {AdminPrepare}}
     }
-    if($script:Options.Power){Step 'Power' {EnableGamePower}}
+    if($script:Options.CpuBoost){Step 'CPU' {EnableCpuBoost}}elseif($script:Options.Power){Step 'Power' {EnableGamePower}}
     if($script:Options.Tweaks){Step 'Windows' {ApplyTweaks;ApplyWin11}}
     if($script:Options.Monitor -and -not $inGame){Step 'Monitor' {$n=[GamePrepDisplays]::Disable($displayBackup,[uint32[]]@(MonitorsToDisable));Say (T 'screensOff' $n)}}
     if($script:Options.Apps){Step 'Cleanup' {[void](Cleanup -InGame:$inGame)}}
+    if($script:Options.Throttle){Step 'CPU' {ThrottleBackground}}
+    if($script:Options.Refresh -and -not $inGame){Step 'Hz' {ApplyRefresh}}
     if($before){
         try{
             Say (T 'settling')
@@ -568,9 +604,13 @@ function PrepareGameSession {
 function RestoreSession {
     Say (T 'restoring')
     if(Test-Path -LiteralPath $displayBackup){Step 'Monitor' {[GamePrepDisplays]::Restore($displayBackup);Say (T 'screensBack')}}
-    Step 'Power' {RestoreGamePower}
+    Step 'Hz' {RestoreRefresh}
+    Step 'CPU' {RestoreThrottle}
+    Step 'Power' {RestoreGamePower;RemoveCpuPlan}
     Step 'Windows' {RestoreTweaks}
     Step 'Admin' {AdminRestore}
     Step 'Apps' {RestoreApps}
     Say (T 'restored')
 }
+
+. (Join-Path $PSScriptRoot 'Extra.ps1')

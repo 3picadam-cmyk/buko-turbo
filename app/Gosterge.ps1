@@ -13,12 +13,18 @@ if(-not ('Buko.Native' -as [type])){Add-Type -Namespace Buko -Name Native -Membe
 
 $fpsFile=Join-Path $stateDir 'fps.txt'
 $uiFile=Join-Path $stateDir 'arayuz.json'
-$script:settings=@{Boost='F10';Restore='F11';Overlay='F12';ShowOverlay=$false;Screen=0}
+$script:settings=@{Boost='F10';Restore='F11';Overlay='F12';ShowOverlay=$false;Screen=0;Corner='TR';Size=1;Alpha=92}
+$itemNames='Name','Shown','Compare','Low','Frame','Cpu','Ram','Gpu','Temp','Vram','Clock','Power','Turbo'
+$script:items=@{};foreach($i in $itemNames){$script:items[$i]=$true}
 try{if(Test-Path -LiteralPath $uiFile){
     $j=Get-Content -LiteralPath $uiFile -Raw | ConvertFrom-Json
     foreach($k in @($script:settings.Keys)){if($null -ne $j.$k){$script:settings[$k]=$j.$k}}
+    foreach($i in $itemNames){if($null -ne $j.Items.$i){$script:items[$i]=[bool]$j.Items.$i}}
 }}catch{}
-function SaveSettings { $script:settings | ConvertTo-Json | Set-Content -LiteralPath $uiFile -Encoding UTF8 }
+function SaveSettings {
+    $all=$script:settings.Clone();$all.Items=$script:items
+    $all | ConvertTo-Json | Set-Content -LiteralPath $uiFile -Encoding UTF8
+}
 
 # ---- FPS sensoru (yonetici) ----
 $script:sensorStarted=$false
@@ -27,7 +33,8 @@ function StartSensor {
     Remove-Item -LiteralPath $fpsFile,"$fpsFile.stop" -ErrorAction SilentlyContinue
     $script:sensorError=$false
     try{
-        Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'Sensor.ps1')`" -OutFile `"$fpsFile`" -ParentPid $PID"
+        if(TaskReady){StartHelperTask}
+        else{Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'Sensor.ps1')`" -OutFile `"$fpsFile`" -ParentPid $PID"}
         $script:sensorStarted=$true
     }catch{AddLog (T 'fpsDenied')}
 }
@@ -43,7 +50,7 @@ function ReadFps {
         if($p[0] -eq 'HATA'){if(-not $script:sensorError){$script:sensorError=$true;AddLog (T 'fpsFailed' $p[1])};return $null}
         if(-not $p[1]){return $null}
         $inv=[Globalization.CultureInfo]::InvariantCulture
-        return [pscustomobject]@{Pid=[int]$p[0];Fps=[double]::Parse($p[1],$inv);Low=[double]::Parse($p[2],$inv);Ms=[double]::Parse($p[3],$inv);Time=Get-Date}
+        return [pscustomobject]@{Pid=[int]$p[0];Fps=[double]::Parse($p[1],$inv);Low=[double]::Parse($p[2],$inv);Ms=[double]::Parse($p[3],$inv);Shown=$(if($p[4]){[double]::Parse($p[4],$inv)}else{0});Time=Get-Date}
     }catch{return $null}
 }
 # Son N saniyenin ortalamasi (ayni oyun icin)
@@ -60,11 +67,12 @@ function AverageFps([int]$seconds) {
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False"
         ShowActivated="False" Focusable="False" SizeToContent="WidthAndHeight" FontFamily="Consolas">
-  <Border Background="#EB08090F" BorderBrush="#FF2D6F" BorderThickness="0,0,3,0" Padding="14,10">
-    <StackPanel Width="230">
+  <Border x:Name="Panel" Background="#08090F" BorderBrush="#FF2D6F" BorderThickness="0,0,3,0" Padding="14,10">
+    <StackPanel x:Name="Root">
       <StackPanel x:Name="Values">
         <TextBlock x:Name="OvGame" FontSize="11" Foreground="#FF7A9E" TextTrimming="CharacterEllipsis"/>
         <TextBlock x:Name="OvFps" FontSize="38" FontWeight="Bold" Foreground="#FF2D6F" Text="-- FPS"/>
+        <TextBlock x:Name="OvShown" FontSize="14" FontWeight="Bold" Foreground="#2BF5C6"/>
         <TextBlock x:Name="OvCompare" FontSize="13" FontWeight="Bold" Foreground="#FFC23D" Margin="0,0,0,6"/>
         <TextBlock x:Name="OvText" FontSize="13" Foreground="#F2F3FF"/>
       </StackPanel>
@@ -74,7 +82,7 @@ function AverageFps([int]$seconds) {
 </Window>
 "@
 $overlay=[Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $overlayXaml))
-$ov=@{};foreach($n in 'Values','OvFps','OvText','OvToast','OvGame','OvCompare'){$ov[$n]=$overlay.FindName($n)}
+$ov=@{};foreach($n in 'Panel','OvShown','Values','OvFps','OvText','OvToast','OvGame','OvCompare'){$ov[$n]=$overlay.FindName($n)}
 $overlayHandle=(New-Object Windows.Interop.WindowInteropHelper($overlay)).EnsureHandle()
 # Tiklamalar oyuna gecsin, odak calmasin, Alt-Tab'da gorunmesin.
 $style=[Buko.Native]::GetWindowLong($overlayHandle,-20)
@@ -89,9 +97,18 @@ function PlaceOverlay {
     else{$screen=[Windows.Forms.Screen]::FromHandle([Buko.Native]::GetForegroundWindow())}
     $source=[Windows.PresentationSource]::FromVisual($overlay)
     $scale=$(if($source){$source.CompositionTarget.TransformToDevice.M11}else{1})
-    $x=[int]($screen.Bounds.Right-$overlay.ActualWidth*$scale-12);$y=[int]($screen.Bounds.Top+12)
-    # HWND_TOPMOST, boyut ve odak degismeden
+    $w=$overlay.ActualWidth*$scale;$h=$overlay.ActualHeight*$scale
+    $corner=[string]$script:settings.Corner
+    $x=[int]$(if($corner -like '*L'){$screen.Bounds.Left+12}else{$screen.Bounds.Right-$w-12})
+    $y=[int]$(if($corner -like 'B*'){$screen.Bounds.Bottom-$h-12}else{$screen.Bounds.Top+12})
+    # HWND_TOPMOST, without resizing or taking focus
     [void][Buko.Native]::SetWindowPos($overlayHandle,[IntPtr](-1),$x,$y,0,0,0x0011)
+}
+function ApplyOverlayStyle {
+    $scale=@(0.8,1.0,1.3)[[math]::Max(0,[math]::Min(2,[int]$script:settings.Size))]
+    $ov.Panel.LayoutTransform=New-Object Windows.Media.ScaleTransform($scale,$scale)
+    $ov.Panel.Opacity=[int]$script:settings.Alpha/100.0
+    if($overlay.IsVisible){$overlay.UpdateLayout();PlaceOverlay}
 }
 $overlay.Add_SizeChanged({PlaceOverlay})
 function UpdateOverlayVisibility {
@@ -150,6 +167,12 @@ function Comparison([string]$game) {
     return $r
 }
 
+function GpuRead {
+    $n=[BukoGauge]::Gpu();if($n){return $n}
+    $p=[BukoBoost]::Gpu();if(-not $p){return $null}
+    $t=[BukoBoost]::Temperature()
+    return [double[]]@($p[0],$(if($t -gt 0){$t}else{-1}),$p[1],-1,-1,-1)
+}
 # $cpu cagirandan gelir (saniyede bir kez olculur)
 function TickOverlay([double]$cpu,$ram,$gpu) {
     $f=ReadFps
@@ -158,30 +181,38 @@ function TickOverlay([double]$cpu,$ram,$gpu) {
     if($game){$script:lastGame=$game;Record $game $f.Fps}
     UpdateOverlayVisibility
     if(-not ($script:settings.ShowOverlay -and $overlay.IsVisible)){return}
+    $i=$script:items
     $ov.OvGame.Text="$(if($game){$game}else{T 'oWait'})   $(Get-Date -Format HH:mm)"
+    $ov.OvGame.Visibility=$(if($i.Name){'Visible'}else{'Collapsed'})
     if($f){$ov.OvFps.Text="$([math]::Round($f.Fps)) FPS"}else{$ov.OvFps.Text='-- FPS'}
+    # Frames on screen differ from frames the game presents when the driver generates frames (AFMF, Smooth Motion).
+    $generated=$i.Shown -and $f -and $f.Shown -gt $f.Fps*1.2
+    $ov.OvShown.Visibility=$(if($generated){'Visible'}else{'Collapsed'})
+    if($generated){$ov.OvShown.Text="$(T 'oShown') $([math]::Round($f.Shown)) FPS"}
     $c=Comparison $script:lastGame
+    $ov.OvCompare.Visibility=$(if($i.Compare){'Visible'}else{'Collapsed'})
     $ov.OvCompare.Text="$(T 'oOff') $(if($c.Off){$c.Off}else{'--'})  |  $(T 'oOn') $(if($c.On){$c.On}else{'--'})$(if($null -ne $c.Delta){"  ($(Pct $c.Delta))"})"
     $rows=@()
-    if($f){$rows+=,@((T 'oLow'),('{0:0} FPS' -f $f.Low));$rows+=,@((T 'oFrame'),('{0:0.0} ms' -f $f.Ms))}
-    $rows+=,@((T 'cpu'),(Pct $cpu))
-    $rows+=,@('RAM',('{0:0.0}/{1:0} GB' -f $ram[0],$ram[1]))
+    if($f -and $i.Low){$rows+=,@((T 'oLow'),('{0:0} FPS' -f $f.Low))}
+    if($f -and $i.Frame){$rows+=,@((T 'oFrame'),('{0:0.0} ms' -f $f.Ms))}
+    if($i.Cpu){$rows+=,@((T 'cpu'),(Pct $cpu))}
+    if($i.Ram){$rows+=,@('RAM',('{0:0.0}/{1:0} GB' -f $ram[0],$ram[1]))}
     if($gpu){
-        $rows+=,@('GPU',(Pct $gpu[0]))
-        $rows+=,@((T 'oTemp'),('{0:0} C' -f $gpu[1]))
-        $rows+=,@('VRAM',('{0:0.0} GB' -f $gpu[2]))
-        $rows+=,@((T 'oCore'),('{0:0} MHz' -f $gpu[3]))
-        $rows+=,@((T 'oMem'),('{0:0} MHz' -f $gpu[4]))
-        $rows+=,@((T 'oPower'),('{0:0} W' -f $gpu[5]))
+        if($i.Gpu){$rows+=,@('GPU',(Pct $gpu[0]))}
+        if($i.Temp -and $gpu[1] -ge 0){$rows+=,@((T 'oTemp'),('{0:0} C' -f $gpu[1]))}
+        if($i.Vram){$rows+=,@('VRAM',('{0:0.0} GB' -f $gpu[2]))}
+        if($i.Clock -and $gpu[3] -ge 0){$rows+=,@((T 'oCore'),('{0:0} MHz' -f $gpu[3]));$rows+=,@((T 'oMem'),('{0:0} MHz' -f $gpu[4]))}
+        if($i.Power -and $gpu[5] -ge 0){$rows+=,@((T 'oPower'),('{0:0} W' -f $gpu[5]))}
     }
-    $rows+=,@('TURBO',$(if(HasPendingRestore){T 'oOn'}else{T 'oOff'}))
-    $lines=@($rows | ForEach-Object {'{0,-13}{1}' -f $_[0],$_[1]})
-    $ov.OvText.Text=$lines -join "`n"
+    if($i.Turbo){$rows+=,@('TURBO',$(if(HasPendingRestore){T 'oOn'}else{T 'oOff'}))}
+    $ov.OvText.Text=@($rows | ForEach-Object {'{0,-13}{1}' -f $_[0],$_[1]}) -join "`n"
+    $ov.OvText.Visibility=$(if($rows.Count){'Visible'}else{'Collapsed'})
     PlaceOverlay
 }
 function ToggleOverlay {
     $script:settings.ShowOverlay=-not $script:settings.ShowOverlay;SaveSettings
     if($script:settings.ShowOverlay){StartSensor}elseif(-not $script:Options.InGame){StopSensor}
+    ApplyOverlayStyle
     UpdateOverlayVisibility
 }
 

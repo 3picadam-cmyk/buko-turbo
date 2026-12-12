@@ -14,15 +14,20 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup -y --no-progress
       - name: Build
         shell: powershell
         run: .\build.ps1
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: BUKO-Turbo.zip
+          subject-path: |
+            BUKO-Turbo.zip
+            BUKO-Turbo-Setup.exe
       - name: Publish release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" BUKO-Turbo.zip SHA256.txt --title "BUKO Turbo $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" BUKO-Turbo-Setup.exe BUKO-Turbo.zip SHA256.txt --title "BUKO Turbo $GITHUB_REF_NAME" --notes-file docs/release-notes.md

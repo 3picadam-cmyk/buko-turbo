@@ -1,4 +1,4 @@
-# Builds "BUKO Turbo.exe", fetches PresentMon (checksum pinned) and zips a release.
+﻿# Builds "BUKO Turbo.exe", fetches PresentMon (checksum pinned) and zips a release.
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 $bin=Join-Path $root 'bin'
@@ -27,5 +27,12 @@ foreach($i in $items){
 }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
 Remove-Item -LiteralPath $stage -Recurse -Force
-"$((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower())  BUKO-Turbo.zip" | Set-Content -LiteralPath (Join-Path $root 'SHA256.txt') -Encoding ASCII
+# Installer (Inno Setup 6)
+$iscc=@("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe","$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object {Test-Path -LiteralPath $_} | Select-Object -First 1
+if(-not $iscc){throw 'Inno Setup 6 not found (winget install JRSoftware.InnoSetup)'}
+& $iscc /Qp (Join-Path $root 'installer\buko.iss')
+if($LASTEXITCODE){throw 'Installer build failed'}
+$setup=Join-Path $root 'BUKO-Turbo-Setup.exe'
+$sums=foreach($f in $setup,$zip){"$((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLower())  $(Split-Path $f -Leaf)"}
+$sums | Set-Content -LiteralPath (Join-Path $root 'SHA256.txt') -Encoding ASCII
 Write-Host "Built $zip"

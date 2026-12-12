@@ -1,4 +1,10 @@
-param([string]$OutFile,[int]$ParentPid,[int]$TargetPid)
+﻿param([string]$OutFile,[int]$ParentPid,[int]$TargetPid,[switch]$Task)
+# -Task: started by the scheduled task the installer created; no arguments come from outside.
+if($Task){
+    $taskDir=Join-Path $env:LOCALAPPDATA 'BukoTurbo'
+    $OutFile=Join-Path $taskDir 'fps.txt'
+    $ParentPid=[int](Get-Content -LiteralPath (Join-Path $taskDir 'app.pid') -Raw)
+}
 # Runs elevated. Two jobs: write FPS of the foreground app to a one-line file, and run the two
 # fixed admin steps (Stop / Start) on request, so no permission prompt pops up over a game.
 # Exits when the main app closes or the stop file appears.
@@ -37,7 +43,7 @@ try{
             $target=[uint32]$TargetPid
             if(-not $target){[void][Buko.Win]::GetWindowThreadProcessId([Buko.Win]::GetForegroundWindow(),[ref]$target)}
             $v=[BukoFps]::Read([int]$target)
-            $line=if($v){[string]::Format([Globalization.CultureInfo]::InvariantCulture,'{0};{1:0.0};{2:0.0};{3:0.00}',$target,$v[0],$v[1],$v[2])}else{"$target;;;"}
+            $line=if($v){[string]::Format([Globalization.CultureInfo]::InvariantCulture,'{0};{1:0.0};{2:0.0};{3:0.00};{4:0.0}',$target,$v[0],$v[1],$v[2],$v[3])}else{"$target;;;;"}
             try{[IO.File]::WriteAllText($OutFile,$line)}catch{}
         }
     }finally{[BukoFps]::Stop()}
