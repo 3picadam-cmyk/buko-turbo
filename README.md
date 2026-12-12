@@ -41,6 +41,20 @@ Also: live CPU / GPU / RAM, a top-right **FPS overlay** (FPS, 1% low, frame time
 temperature, power), a **turbo off vs on FPS comparison** per game, automatic mode when a game
 starts, tray icon, rebindable hotkeys (F10 boost, F11 restore, F12 overlay).
 
+**Internet speed test:** download, upload, ping, jitter, packet loss and **ping while the line is busy**,
+with an animated gauge, a live graph, an online-gaming grade and a local history (no IP address stored).
+It runs against Cloudflare's public speed servers, which see your IP address, and fills the line for about
+25 seconds; a fast connection can use 1-2 GB of data. Results depend on the server and can differ from
+other speed tests.
+
+<div align="center"><img src="assets/screenshot-speed.png" width="860" alt="Speed test (sample data)"><br><sub>Sample data</sub></div>
+
+**My system:** Windows, processor, graphics card and video memory, RAM sticks, motherboard and BIOS,
+monitors, drives, network and audio devices on one screen, with a copy button. Serial numbers, user and
+computer names and network addresses are left out, so it is safe to share.
+
+<div align="center"><img src="assets/screenshot-specs.png" width="860" alt="My system (sample data)"><br><sub>Sample data</sub></div>
+
 **PC analysis:** an animated, read-only check that runs on first start and from the footer button: Windows,
 CPU, RAM and XMP, GPU driver age, screens, system disk, power plan, HAGS, VBS, Game Mode, background and
 startup programs, temporary files, network, device problems, game launchers and anti-cheat services. It gives

@@ -1,14 +1,13 @@
-BUKO Turbo 2.0.3
+BUKO Turbo 2.0.4
 
-- Animated PC analysis with a score and advice. Runs on first start; boosting takes a quick look first.
-- New program settings tab (gear): language, start with Windows, update check, tray, shortcut, cleanup.
-- A clear "Back" button in the log and report views (Esc works too).
-- FPS counter on/off button on the overlay tab, plus an optional ping line.
-- "Pick what to close" window: app icon, one row per program, select all / none.
-- Redesigned footer buttons; the open view is highlighted.
+- Internet speed test: download, upload, ping, jitter, packet loss and ping under load, with an animated
+  gauge, live graph, online-gaming grade and history. Uses Cloudflare's servers; a fast line can use
+  1-2 GB of data per test.
+- "My system": processor, graphics card, RAM, motherboard, monitors, drives and more, with a copy button.
+  No serial numbers, names or network addresses.
 
-Animasyonlu PC analizi, program ayarları sekmesi, "Ana ekran" geri butonu, FPS sayacı aç/kapat,
-ping satırı, seçerek kapatta hepsini seç ve geçici dosya temizliği eklendi.
+Animasyonlu internet hız testi (indirme, yükleme, ping, yük altında ping, oyun notu, geçmiş) ve
+"Sistemim" ekranı eklendi.
 
-Coming from 2.0.2: use the UPDATE button. Coming from 2.0.1 or older: run BUKO-Turbo-Setup.exe once.
+Coming from 2.0.2 or 2.0.3: use the UPDATE button. Coming from 2.0.1 or older: run BUKO-Turbo-Setup.exe once.
 The files are not code-signed yet, so SmartScreen may warn on a manual download.

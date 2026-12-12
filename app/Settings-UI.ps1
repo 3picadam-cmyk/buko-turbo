@@ -27,7 +27,9 @@ $ui.LogCopy.Add_Click({if($ui.LogBox.Text){[Windows.Clipboard]::SetText($ui.LogB
 $ui.Details.Add_Click({if($script:view -eq 'Details'){CloseLog}else{OpenLog}})
 $window.Add_PreviewKeyDown({param($s,$e)
     if($e.Key -ne 'Escape' -or $script:capture){return}
-    if($scanView.Visibility -eq 'Visible'){if(-not $script:job){CloseScan};$e.Handled=$true}
+    if($speedView.Visibility -eq 'Visible'){CloseSpeed;$e.Handled=$true}
+    elseif($specView.Visibility -eq 'Visible'){$specView.Visibility='Collapsed';$e.Handled=$true}
+    elseif($scanView.Visibility -eq 'Visible'){if(-not $script:job){CloseScan};$e.Handled=$true}
     elseif($ui.LogCard.Visibility -eq 'Visible'){CloseLog;$e.Handled=$true}
 })
 

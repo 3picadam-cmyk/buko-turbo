@@ -61,7 +61,7 @@ $init.Dispose()
       </Setter.Value></Setter>
     </Style>
     <Style x:Key="Foot" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Margin" Value="3,0"/><Setter Property="Padding" Value="4,4"/><Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Margin" Value="3,0"/><Setter Property="Padding" Value="2,4"/><Setter Property="FontSize" Value="11"/>
       <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>
         <StackPanel>
           <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" FontFamily="Segoe MDL2 Assets" FontSize="14" HorizontalAlignment="Center" Foreground="#FF7A9E"/>
@@ -293,7 +293,7 @@ $init.Dispose()
         <UniformGrid x:Name="Results" Columns="5" Margin="-4,0"/>
       </DockPanel>
 
-      <UniformGrid Grid.Row="3" Columns="8" Margin="-3,0" VerticalAlignment="Bottom">
+      <UniformGrid Grid.Row="3" Columns="10" Margin="-3,0" VerticalAlignment="Bottom">
         <Button x:Name="Overlay" Content="{{bFps}}" Tag="&#xE9D9;" Style="{StaticResource Foot}"/>
         <Button x:Name="Details" Content="{{bLog}}" Tag="&#xE7C3;" Style="{StaticResource Foot}"/>
         <Button x:Name="Preview" Content="{{bPreview}}" Tag="&#xE890;" Style="{StaticResource Foot}"/>
@@ -301,6 +301,8 @@ $init.Dispose()
         <Button x:Name="Heavy" Content="{{bHeavy}}" Tag="&#xE73A;" Style="{StaticResource Foot}"/>
         <Button x:Name="Check" Content="{{bCheck}}" Tag="&#xE768;" Style="{StaticResource Foot}"/>
         <Button x:Name="Analyze" Content="{{bAnalyze}}" Tag="&#xE721;" Style="{StaticResource Foot}"/>
+        <Button x:Name="Speed" Content="{{bSpeed}}" Tag="&#xEC4A;" Style="{StaticResource Foot}"/>
+        <Button x:Name="Specs" Content="{{bSpecs}}" Tag="&#xE977;" Style="{StaticResource Foot}"/>
         <Button x:Name="Quit" Content="{{bQuit}}" Tag="&#xE7E8;" Style="{StaticResource Foot}"/>
       </UniformGrid>
     </Grid>
@@ -416,7 +418,7 @@ function ShowResults {
 
 # ---- Is yonetimi ----
 $script:job=$null
-$buttons='Turbo','Restore','Preview','Report','Heavy','Check','Analyze','ScreensNow','ScreensBack'
+$buttons='Turbo','Restore','Preview','Report','Heavy','Check','Analyze','Specs','ScreensNow','ScreensBack'
 function RefreshState {
     $pending=HasPendingRestore
     $ui.Restore.IsEnabled=$pending -and -not $script:job
@@ -428,7 +430,7 @@ function RefreshState {
         $ui.TurboText.Text=(T 'boost');$ui.TurboIcon.Text='⚡'
     }
 }
-function AddLog([string]$m){if($m.StartsWith('@')){$script:scanLines.Enqueue($m);return};$ui.LogBox.AppendText("$m`r`n");$ui.LogBox.ScrollToEnd();$line=$m.Trim().Split("`n")[0];if($line){$ui.Status.Text=$line}}
+function AddLog([string]$m){if($m.StartsWith('@I')){SpecLine $m;return};if($m.StartsWith('@')){$script:scanLines.Enqueue($m);return};$ui.LogBox.AppendText("$m`r`n");$ui.LogBox.ScrollToEnd();$line=$m.Trim().Split("`n")[0];if($line){$ui.Status.Text=$line}}
 function StartJob([string]$command) {
     if($script:job){return}
     foreach($k in @($script:Options.Keys)){$script:Options[$k]=[bool]$ui[$k].IsChecked}
@@ -486,6 +488,8 @@ $ui.Preview.Add_Click({if(-not $script:job){ShowView 'Preview' -Clear;StartJob '
 $ui.Report.Add_Click({if(-not $script:job){ShowView 'Report' -Clear;StartJob 'UsageReport'}})
 $ui.Check.Add_Click({if(-not $script:job){ShowView 'Check' -Clear;StartJob 'FpsCheck'}})
 $ui.Analyze.Add_Click({OpenScan 'DeepScan'})
+$ui.Speed.Add_Click({OpenSpeed})
+$ui.Specs.Add_Click({OpenSpecs})
 $ui.ScreensNow.Add_Click({StartJob 'ScreensOff'})
 $ui.ScreensBack.Add_Click({StartJob 'ScreensOn'})
 $ui.Heavy.Add_Click({if($script:job){return};ShowView 'Heavy' -Clear;StartJob 'if(GameRunning){Say (T ''closeGame'')}else{SelectHeavyApps}'})
@@ -527,6 +531,8 @@ $tray.Add_MouseClick({param($s,$e) if($e.Button -eq 'Left'){ShowMain}})
 . (Join-Path $PSScriptRoot 'Updater-UI.ps1')
 . (Join-Path $PSScriptRoot 'Scan-UI.ps1')
 . (Join-Path $PSScriptRoot 'Settings-UI.ps1')
+. (Join-Path $PSScriptRoot 'Speed-UI.ps1')
+. (Join-Path $PSScriptRoot 'Specs-UI.ps1')
 
 $script:fpsTest=$null
 function BoostNow {
@@ -770,6 +776,7 @@ function ApplyLanguage([string]$code) {
     RefreshTrayTexts;ShowUpdateButton
     if($script:view){$ui.LogTitle.Text=T $viewTitles[$script:view]}
     ShowAppPanel
+    ShowSpeedTexts;ShowSpecTexts
     RefreshState;ShowResults;ShowKeys;ShowMonitors;ShowOverlayPanel;MarkLanguage
     $ui.Status.Text=T $(if(HasPendingRestore){'pending'}else{'ready'})
 }
@@ -819,6 +826,12 @@ if($SelfTest){
             4{OpenScan 'DeepScan'}
             {$_ -ge 5 -and $sv.ScanApply.Visibility -ne 'Visible' -and $_ -lt 40}{continue}
             {$_ -ge 5 -and $scanView.Visibility -eq 'Visible'}{Write-Host "ANALIZ: satir=$($sv.ScanList.Children.Count) puan=$($sv.ScanBig.Text) uygula=$($sv.ScanApply.Visibility)";CloseScan;ShowView 'Report' -Clear;Write-Host "GORUNUM: $($ui.LogCard.Visibility) $($ui.LogTitle.Text)";CloseLog;Write-Host "GERI DONUS: $($ui.LogCard.Visibility) analiz=$($scanView.Visibility)"}
+            {$_ -ge 6 -and -not $script:netTested -and $scanView.Visibility -ne 'Visible'}{
+                if($speedView.Visibility -ne 'Visible'){OpenSpeed;$sp.SpStart.RaiseEvent((New-Object Windows.RoutedEventArgs([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))}
+                elseif(-not $script:speed){Write-Host "HIZ: indirme=$($spCard.down.Value.Text) yukleme=$($spCard.up.Value.Text) ping=$($spCard.ping.Value.Text) not=$($script:spResult.Grade) gecmis=$(@(SpeedHistory).Count) grafik=$($sp.SpLineDown.Points.Count)/$($sp.SpLineUp.Points.Count)";CloseSpeed;OpenSpecs;$script:netTested=$true}
+                continue
+            }
+            {$_ -ge 6 -and $specView.Visibility -eq 'Visible'}{Write-Host "SISTEM: satir=$($script:specRows.Count) kart=$($si.SiCol0.Children.Count + $si.SiCol1.Children.Count + $si.SiCol2.Children.Count)";$specView.Visibility='Collapsed';continue}
             default{Write-Host "ARAYUZ CANLI KALDI (tik=$script:frames)";Write-Host "KISAYOL HATASI: $((RegisterKeys $handle) -join ',')"
                 $window.Close();Write-Host "TEPSIYE: gorunur=$($window.IsVisible)";ShowMain;Write-Host "GERI: gorunur=$($window.IsVisible)"
                 $script:settings.ShowOverlay=$true;TickOverlay 5 ([BukoGauge]::Ram()) ([BukoGauge]::Gpu());Write-Host "GOSTERGE: $($overlay.IsVisible) | $($ov.OvText.Text -replace "`n",' | ')"
@@ -836,6 +849,19 @@ if($Snapshot){
     $shot.Add_Tick({
         if($Tab -and -not $script:tabbed){$script:tabbed=$true
             if($Tab -eq 'Log'){ShowView 'Report';AddLog (T 'working');return}
+            # sample data for the two full screens
+            if($Tab -eq 'Speed'){
+                OpenSpeed
+                $sample=@(@(412,38,12,'A'),@(398,37,13,'A'),@(240,36,19,'B'),@(431,39,12,'A'),@(377,35,14,'A')) | ForEach-Object -Begin {$n=0} -Process {$n++;[pscustomobject]@{Date="2026-12-0$(8-$n) 21:30";Down=$_[0];Up=$_[1];Ping=$_[2];Jitter=1.4;Loss=0;LoadDown=$_[2]+9;LoadUp=$_[2]+6;Server='Cloudflare';Grade=$_[3]}}
+                ShowSpeedHistory $sample;ShowSpeedResult $sample[0];SetGauge 412 "$(T 'spDown')  Mbps";$sp.SpServer.Text='Cloudflare'
+                foreach($i in 0..99){$script:spDownPoints.Add([math]::Min(1,$i/22)*405+9*[math]::Sin($i/3));$script:spUpPoints.Add([math]::Min(1,$i/15)*38+[math]::Sin($i/4))}
+                $window.UpdateLayout();DrawGraph;return
+            }
+            if($Tab -eq 'Specs'){
+                OpenSpecs -NoRead
+                foreach($row in "Windows|$(T 'siEdition')|Windows 11 Pro","Windows|$(T 'siVersion')|24H2 (build 26100)","$(T 'iCpu')|$(T 'siModel')|8-core desktop CPU","$(T 'iCpu')|$(T 'siCores')|8 / 16","$(T 'iCpu')|L3|32 MB","$(T 'gpu')|$(T 'siModel')|GeForce / Radeon","$(T 'gpu')|VRAM|12 GB","RAM|$(T 'siTotal')|32 GB · 2/4","RAM|$(T 'siType')|DDR5","RAM|#1|16 GB · 6000 MHz","RAM|#2|16 GB · 6000 MHz","$(T 'siBoard')|$(T 'siModel')|ATX mainboard","$(T 'siBoard')|BIOS|1.20","$(T 'siScreens')|$(T 'screenN') 1|2560x1440 · 165 Hz","$(T 'siDisks')|NVMe SSD|SSD · 1000 GB · Healthy","$(T 'siDisks')|C:|412 GB $(T 'scFree') / 930 GB","$(T 'scNet')|Ethernet|2.5 Gbps"){SpecLine "@I|$row"}
+                SpecLine '@IEND';return
+            }
             if($Tab -ne 'Scan'){ShowTab $Tab;return}
             # sample findings so the analysis screen can be shown without reading this PC
             OpenScan ''

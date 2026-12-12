@@ -38,6 +38,22 @@ denetle", "Windows ile başlat" ve "Tanı raporunu kopyala" var.
 
 ![Program ayarları](assets/screenshot-settings.png)
 
+## İnternet hız testi
+
+İndirme, yükleme, ping, titreme, paket kaybı ve **hat doluyken ping**; animasyonlu kadran, canlı grafik,
+online oyun notu ve geçmiş (IP adresi kaydedilmez). Test Cloudflare sunucularıyla yapılır (IP adresin
+onlara görünür), hattı yaklaşık 25 saniye tam kullanır; hızlı hatta 1-2 GB veri harcayabilir. Sonuç
+sunucuya bağlıdır, başka hız testlerinden farklı çıkabilir. Görüntüdeki değerler örnektir.
+
+![Hız testi](assets/screenshot-speed.png)
+
+## Sistemim
+
+Windows, işlemci, ekran kartı, RAM, anakart, BIOS, monitörler, diskler, ağ ve ses aygıtları tek ekranda;
+kopyala butonu var. Seri numarası, kullanıcı ve bilgisayar adı, ağ adresi yazılmaz.
+
+![Sistemim](assets/screenshot-specs.png)
+
 ## PC analizi
 
 İlk açılışta kendiliğinden, sonra alttaki **PC analizi** butonuyla çalışır; yalnız okur, bir şey
