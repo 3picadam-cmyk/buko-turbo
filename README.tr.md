@@ -41,7 +41,7 @@ denetle", "Windows ile başlat" ve "Tanı raporunu kopyala" var.
 ## İnternet hız testi
 
 İndirme, yükleme, ping, titreme, paket kaybı ve **hat doluyken ping**; animasyonlu kadran, canlı grafik,
-online oyun notu ve geçmiş (IP adresi kaydedilmez). Test Cloudflare sunucularıyla yapılır (IP adresin
+online oyun notu ve geçmiş (IP adresi kaydedilmez). Test Cloudflare ile yapılır; o sınır koyarsa OVH, Hetzner ve LibreSpeed sunucuları kullanılır (IP adresin
 onlara görünür), hattı yaklaşık 25 saniye tam kullanır; hızlı hatta 1-2 GB veri harcayabilir. Sonuç
 sunucuya bağlıdır, başka hız testlerinden farklı çıkabilir. Görüntüdeki değerler örnektir.
 

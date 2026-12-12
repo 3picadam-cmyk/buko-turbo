@@ -1,13 +1,12 @@
-BUKO Turbo 2.0.4
+BUKO Turbo 2.0.5
 
-- Internet speed test: download, upload, ping, jitter, packet loss and ping under load, with an animated
-  gauge, live graph, online-gaming grade and history. Uses Cloudflare's servers; a fast line can use
-  1-2 GB of data per test.
-- "My system": processor, graphics card, RAM, motherboard, monitors, drives and more, with a copy button.
-  No serial numbers, names or network addresses.
+- Speed test fix: no more "429 Too Many Requests". When Cloudflare limits an address, the test moves to
+  other public servers (OVH, Hetzner, LibreSpeed).
+- New speed test screen: a GO button with pulsing rings, a smooth glowing gauge, large download and upload
+  boxes, separate idle / download / upload ping.
 
-Animasyonlu internet hız testi (indirme, yükleme, ping, yük altında ping, oyun notu, geçmiş) ve
-"Sistemim" ekranı eklendi.
+Hız testindeki "429 Too Many Requests" hatası düzeltildi (sınır gelince başka sunucuya geçiyor) ve ekran
+animasyonlarıyla birlikte yenilendi.
 
-Coming from 2.0.2 or 2.0.3: use the UPDATE button. Coming from 2.0.1 or older: run BUKO-Turbo-Setup.exe once.
+Coming from 2.0.2 or later: use the UPDATE button. Coming from 2.0.1 or older: run BUKO-Turbo-Setup.exe once.
 The files are not code-signed yet, so SmartScreen may warn on a manual download.

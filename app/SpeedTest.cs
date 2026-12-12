@@ -1,4 +1,4 @@
-// Internet speed test against Cloudflare's public speed endpoints. Runs on its own threads;
+﻿// Internet speed test against public speed endpoints (Cloudflare first, others when it limits us). Runs on its own threads;
 // the window only reads the public fields.
 using System;
 using System.Collections.Generic;
@@ -18,6 +18,21 @@ public class BukoSpeed {
     public double Mbps, Progress, Down, Up, Jitter, Loss;
     public double Ping = -1, LoadDown = -1, LoadUp = -1;   // -1: not measured (ICMP blocked)
     long bytes, total;
+    public volatile bool Limited;            // every server refused: too many tests from this address
+
+    // Servers in order of preference. A server that answers 429 is left alone until it says so.
+    static readonly string[][] Downloads = {
+        new string[] { "Cloudflare", "https://" + Host + "/__down?bytes=10000000" },
+        new string[] { "OVH", "https://proof.ovh.net/files/1Gb.dat" },
+        new string[] { "Hetzner", "https://fsn1-speed.hetzner.com/1GB.bin" }
+    };
+    static readonly string[][] Uploads = {
+        new string[] { "Cloudflare", "https://" + Host + "/__up" },
+        new string[] { "LibreSpeed Belgrade", "https://speedtest1.sox.rs/librespeed/empty.php" },
+        new string[] { "LibreSpeed Prague", "https://librespeed.turris.cz/empty.php" }
+    };
+    static readonly Dictionary<string, DateTime> blocked = new Dictionary<string, DateTime>();
+    string location = "";
     public long UsedBytes { get { return Interlocked.Read(ref total); } }
 
     volatile bool stop, phaseOver;
@@ -31,7 +46,7 @@ public class BukoSpeed {
 
     void Run() {
         try {
-            Trace();
+            try { Trace(); } catch (WebException) { }   // only the location label
             Latency();
             if (!stop) { Phase = "down"; Down = Measure(Download, 8, 1500000000L, true); }
             if (!stop) { Phase = "up"; Up = Measure(Upload, 4, 600000000L, false); }
@@ -41,8 +56,8 @@ public class BukoSpeed {
         catch (Exception e) { Error = e.Message; Phase = stop ? "stopped" : "error"; }
     }
 
-    HttpWebRequest Request(string path) {
-        HttpWebRequest r = (HttpWebRequest)WebRequest.Create("https://" + Host + path);
+    HttpWebRequest Request(string url) {
+        HttpWebRequest r = (HttpWebRequest)WebRequest.Create(url);
         r.UserAgent = "BukoTurbo";
         r.Timeout = 10000; r.ReadWriteTimeout = 10000;
         r.ServicePoint.ConnectionLimit = 16;
@@ -52,10 +67,10 @@ public class BukoSpeed {
 
     // Which Cloudflare location answers. The public IP in the reply is not kept.
     void Trace() {
-        using (WebResponse res = Request("/cdn-cgi/trace").GetResponse())
+        using (WebResponse res = Request("https://" + Host + "/cdn-cgi/trace").GetResponse())
         using (StreamReader sr = new StreamReader(res.GetResponseStream())) {
             foreach (string line in sr.ReadToEnd().Split('\n')) {
-                if (line.StartsWith("colo=")) Server = "Cloudflare " + line.Substring(5).Trim();
+                if (line.StartsWith("colo=")) location = line.Substring(5).Trim();
             }
         }
     }
@@ -93,9 +108,32 @@ public class BukoSpeed {
         return s[s.Count / 2];
     }
 
+    // The first server that is not blocked; null when all of them are.
+    string[] Pick(string[][] list) {
+        lock (blocked) {
+            foreach (string[] s in list) {
+                DateTime until;
+                if (!blocked.TryGetValue(s[1], out until) || until < DateTime.UtcNow) {
+                    Server = s[0] == "Cloudflare" ? (s[0] + " " + location).Trim() : s[0];
+                    return s;
+                }
+            }
+        }
+        Limited = true;
+        return null;
+    }
+    void Refused(string url, Exception e) {
+        Error = e.Message;
+        WebException w = e as WebException;
+        HttpWebResponse res = w == null ? null : w.Response as HttpWebResponse;
+        int wait = 60;   // any other failure: try the next server for a minute
+        if (res != null && (int)res.StatusCode == 429 && !int.TryParse(res.Headers["Retry-After"], out wait)) wait = 600;
+        lock (blocked) blocked[url] = DateTime.UtcNow.AddSeconds(wait);
+    }
+
     double Measure(ThreadStart worker, int threads, long cap, bool isDown) {
         Interlocked.Exchange(ref bytes, 0);
-        Progress = 0; Mbps = 0; phaseOver = false; Error = "";
+        Progress = 0; Mbps = 0; phaseOver = false; Error = ""; Limited = false;
         List<Thread> all = new List<Thread>();
         for (int i = 0; i < threads; i++) { Thread t = new Thread(worker); t.IsBackground = true; t.Start(); all.Add(t); }
 
@@ -149,9 +187,11 @@ public class BukoSpeed {
     void Download() {
         byte[] buffer = new byte[65536];
         while (!phaseOver && !stop) {
+            string[] server = Pick(Downloads);
+            if (server == null) { Thread.Sleep(300); continue; }
             HttpWebRequest r = null;
             try {
-                r = Request("/__down?bytes=25000000"); Track(r);
+                r = Request(server[1]); Track(r);
                 using (WebResponse res = r.GetResponse())
                 using (Stream s = res.GetResponseStream()) {
                     int n;
@@ -159,7 +199,7 @@ public class BukoSpeed {
                     if (phaseOver || stop) r.Abort();
                 }
             }
-            catch (Exception e) { if (!phaseOver && !stop) { Error = e.Message; Thread.Sleep(300); } }
+            catch (Exception e) { if (!phaseOver && !stop) { Refused(server[1], e); Thread.Sleep(100); } }
             finally { if (r != null) Untrack(r); }
         }
     }
@@ -168,19 +208,21 @@ public class BukoSpeed {
         byte[] buffer = new byte[32768];
         new Random().NextBytes(buffer);
         while (!phaseOver && !stop) {
+            string[] server = Pick(Uploads);
+            if (server == null) { Thread.Sleep(300); continue; }
             HttpWebRequest r = null;
             try {
-                r = Request("/__up"); Track(r);
+                r = Request(server[1]); Track(r);
                 r.Method = "POST"; r.ContentType = "application/octet-stream";
-                r.ContentLength = 128L * buffer.Length;
+                r.ContentLength = 64L * buffer.Length;
                 r.AllowWriteStreamBuffering = false;
                 using (Stream s = r.GetRequestStream()) {
-                    for (int i = 0; i < 128 && !phaseOver && !stop; i++) { s.Write(buffer, 0, buffer.Length); Add(buffer.Length); }
+                    for (int i = 0; i < 64 && !phaseOver && !stop; i++) { s.Write(buffer, 0, buffer.Length); Add(buffer.Length); }
                     if (phaseOver || stop) r.Abort();
                 }
                 if (!phaseOver && !stop) r.GetResponse().Close();
             }
-            catch (Exception e) { if (!phaseOver && !stop) { Error = e.Message; Thread.Sleep(300); } }
+            catch (Exception e) { if (!phaseOver && !stop) { Refused(server[1], e); Thread.Sleep(100); } }
             finally { if (r != null) Untrack(r); }
         }
     }

@@ -263,9 +263,9 @@
  "bSpeed": "Speed test",
  "bSpecs": "My system",
  "spTitle": "INTERNET SPEED TEST",
- "spStart": "START TEST",
+ "spStart": "GO",
  "spStop": "STOP",
- "spNote": "The test runs against Cloudflare (they see your IP address) and fills your line for about 25 seconds. A fast line can use 1-2 GB of data.",
+ "spNote": "The test uses Cloudflare, or OVH, Hetzner or LibreSpeed servers if it limits you (they see your IP address). It fills your line for about 25 seconds; a fast line can use 1-2 GB of data.",
  "spDown": "Download",
  "spUp": "Upload",
  "spPing": "Ping",
@@ -306,5 +306,7 @@
  "siBoard": "Motherboard",
  "siScreens": "Monitors",
  "siDisks": "Drives",
- "siSound": "Audio devices"
+ "siSound": "Audio devices",
+ "spAgain": "AGAIN",
+ "spLimit": "The servers report too many tests. Try again later."
 }

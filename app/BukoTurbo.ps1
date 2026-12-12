@@ -850,10 +850,12 @@ if($Snapshot){
         if($Tab -and -not $script:tabbed){$script:tabbed=$true
             if($Tab -eq 'Log'){ShowView 'Report';AddLog (T 'working');return}
             # sample data for the two full screens
+            if($Tab -eq 'SpeedIdle'){OpenSpeed;return}
             if($Tab -eq 'Speed'){
                 OpenSpeed
                 $sample=@(@(412,38,12,'A'),@(398,37,13,'A'),@(240,36,19,'B'),@(431,39,12,'A'),@(377,35,14,'A')) | ForEach-Object -Begin {$n=0} -Process {$n++;[pscustomobject]@{Date="2026-12-0$(8-$n) 21:30";Down=$_[0];Up=$_[1];Ping=$_[2];Jitter=1.4;Loss=0;LoadDown=$_[2]+9;LoadUp=$_[2]+6;Server='Cloudflare';Grade=$_[3]}}
-                ShowSpeedHistory $sample;ShowSpeedResult $sample[0];SetGauge 412 "$(T 'spDown')  Mbps";$sp.SpServer.Text='Cloudflare'
+                ShowSpeedHistory $sample;ShowSpeedResult $sample[0];$sp.SpServer.Text='Cloudflare'
+                DialMode $true;$script:spTarget=412.0;$script:spShown=412.0;$sp.SpUnit.Text="$(T 'spDown')  Mbps";PaintGauge 412;LightCard 'down'
                 foreach($i in 0..99){$script:spDownPoints.Add([math]::Min(1,$i/22)*405+9*[math]::Sin($i/3));$script:spUpPoints.Add([math]::Min(1,$i/15)*38+[math]::Sin($i/4))}
                 $window.UpdateLayout();DrawGraph;return
             }

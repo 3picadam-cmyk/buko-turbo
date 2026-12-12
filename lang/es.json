@@ -263,9 +263,9 @@
  "bSpeed": "Test velocidad",
  "bSpecs": "Mi sistema",
  "spTitle": "TEST DE VELOCIDAD",
- "spStart": "INICIAR TEST",
+ "spStart": "INICIAR",
  "spStop": "PARAR",
- "spNote": "La prueba usa Cloudflare (ven tu IP) y llena la línea unos 25 segundos. Puede gastar 1-2 GB.",
+ "spNote": "Usa Cloudflare, o OVH, Hetzner o LibreSpeed si hay límite (ven tu IP). Llena la línea unos 25 segundos; puede gastar 1-2 GB.",
  "spDown": "Descarga",
  "spUp": "Subida",
  "spPing": "Ping",
@@ -306,5 +306,7 @@
  "siBoard": "Placa base",
  "siScreens": "Monitores",
  "siDisks": "Discos",
- "siSound": "Audio"
+ "siSound": "Audio",
+ "spAgain": "OTRA VEZ",
+ "spLimit": "Los servidores dicen que hay demasiadas pruebas. Inténtalo luego."
 }

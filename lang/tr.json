@@ -263,9 +263,9 @@
  "bSpeed": "Hız testi",
  "bSpecs": "Sistemim",
  "spTitle": "İNTERNET HIZ TESTİ",
- "spStart": "TESTİ BAŞLAT",
+ "spStart": "BAŞLAT",
  "spStop": "DURDUR",
- "spNote": "Test Cloudflare sunucularıyla yapılır (IP adresin onlara görünür) ve hattı yaklaşık 25 saniye tam kullanır. Hızlı hatta 1-2 GB veri harcayabilir.",
+ "spNote": "Test Cloudflare ile yapılır; o sınır koyarsa OVH, Hetzner veya LibreSpeed sunucuları kullanılır (IP adresin onlara görünür). Hattı yaklaşık 25 saniye tam kullanır; hızlı hatta 1-2 GB veri harcayabilir.",
  "spDown": "İndirme",
  "spUp": "Yükleme",
  "spPing": "Ping",
@@ -306,5 +306,7 @@
  "siBoard": "Anakart",
  "siScreens": "Monitörler",
  "siDisks": "Diskler",
- "siSound": "Ses aygıtları"
+ "siSound": "Ses aygıtları",
+ "spAgain": "TEKRAR",
+ "spLimit": "Sunucular çok sık test yapıldığını söylüyor. Biraz sonra tekrar dene."
 }

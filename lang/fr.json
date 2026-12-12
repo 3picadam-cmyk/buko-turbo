@@ -263,9 +263,9 @@
  "bSpeed": "Test débit",
  "bSpecs": "Mon système",
  "spTitle": "TEST DE DÉBIT",
- "spStart": "LANCER LE TEST",
+ "spStart": "GO",
  "spStop": "ARRÊTER",
- "spNote": "Le test utilise Cloudflare (qui voit votre IP) et sature la ligne environ 25 secondes. Peut consommer 1 à 2 Go.",
+ "spNote": "Utilise Cloudflare, ou OVH, Hetzner ou LibreSpeed en cas de limite (ils voient votre IP). Sature la ligne environ 25 secondes ; peut consommer 1 à 2 Go.",
  "spDown": "Descendant",
  "spUp": "Montant",
  "spPing": "Ping",
@@ -306,5 +306,7 @@
  "siBoard": "Carte mère",
  "siScreens": "Écrans",
  "siDisks": "Disques",
- "siSound": "Audio"
+ "siSound": "Audio",
+ "spAgain": "RELANCER",
+ "spLimit": "Les serveurs signalent trop de tests. Réessayez plus tard."
 }

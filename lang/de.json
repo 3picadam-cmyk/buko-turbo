@@ -263,9 +263,9 @@
  "bSpeed": "Speedtest",
  "bSpecs": "Mein System",
  "spTitle": "INTERNET-SPEEDTEST",
- "spStart": "TEST STARTEN",
+ "spStart": "START",
  "spStop": "STOPP",
- "spNote": "Der Test läuft über Cloudflare (sie sehen deine IP) und lastet die Leitung etwa 25 Sekunden aus. Schnelle Leitungen verbrauchen 1-2 GB.",
+ "spNote": "Test über Cloudflare, bei Limit über OVH, Hetzner oder LibreSpeed (sie sehen deine IP). Lastet die Leitung etwa 25 Sekunden aus; schnelle Leitungen verbrauchen 1-2 GB.",
  "spDown": "Download",
  "spUp": "Upload",
  "spPing": "Ping",
@@ -306,5 +306,7 @@
  "siBoard": "Mainboard",
  "siScreens": "Monitore",
  "siDisks": "Laufwerke",
- "siSound": "Audiogeräte"
+ "siSound": "Audiogeräte",
+ "spAgain": "NOCHMAL",
+ "spLimit": "Die Server melden zu viele Tests. Später erneut versuchen."
 }

@@ -43,7 +43,8 @@ starts, tray icon, rebindable hotkeys (F10 boost, F11 restore, F12 overlay).
 
 **Internet speed test:** download, upload, ping, jitter, packet loss and **ping while the line is busy**,
 with an animated gauge, a live graph, an online-gaming grade and a local history (no IP address stored).
-It runs against Cloudflare's public speed servers, which see your IP address, and fills the line for about
+It runs against Cloudflare's public speed servers; when those limit you, downloads move to OVH or Hetzner
+test files and uploads to LibreSpeed servers. Whichever is used sees your IP address. It fills the line for about
 25 seconds; a fast connection can use 1-2 GB of data. Results depend on the server and can differ from
 other speed tests.
 
